@@ -23,3 +23,35 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run check
+      - name: Verify PowerShell stdin piping
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = (Get-Content examples/idea.md -Raw | node dist/cli/index.js compile) -join "`n"
+          if ($out -notmatch '# Compiled Prompt') { throw 'PowerShell stdin piping failed' }
+          if ($out -notmatch 'Build a portfolio website') { throw 'Compiled output did not preserve goal' }
+      - name: Verify npm link
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm link
+          $env:PATH = "$(npm prefix -g);$env:PATH"
+          $version = (phrasix --version | Out-String).Trim()
+          if ($version -ne '0.1.0') { throw "Unexpected version: $version" }
+          $doctor = phrasix doctor | Out-String
+          if ($doctor -notmatch 'Platform: win32') { throw 'phrasix doctor did not report win32' }
+          $compiled = phrasix compile 'Build a portfolio website' | Out-String
+          if ($compiled -notmatch 'Build a portfolio website') { throw 'phrasix compile failed' }
+      - name: Verify Kilo Code skill loading
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm install -g @kilocode/cli@7.10.0
+          $env:PATH = "$(npm prefix -g);$env:PATH"
+          $skills = kilo debug skill | ConvertFrom-Json
+          $skill = $skills | Where-Object { $_.name -eq 'phrasix' } | Select-Object -First 1
+          if (-not $skill) { throw 'Kilo Code did not discover the phrasix skill' }
+          if ($skill.location -notmatch 'integrations[\\/]agent-skills[\\/]phrasix[\\/]SKILL\.md$') {
+            throw "Unexpected skill location: $($skill.location)"
+          }
+          Write-Host "Kilo Code loaded phrasix skill from $($skill.location)"
