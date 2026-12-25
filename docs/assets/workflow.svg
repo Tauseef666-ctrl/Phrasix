@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="How Phrasix compiles a request: analyze, classify, compile, validate, output.">
+  <rect width="1200" height="300" rx="24" fill="#f8fafc"/>
+  <text x="60" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="800" fill="#0f172a">How Phrasix compiles a request</text>
+  <text x="60" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#64748b">One deterministic, offline core shared by the CLI and the Agent Skill.</text>
+
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <rect x="60" y="140" width="200" height="124" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="88" cy="172" r="14" fill="#14b8a6" fill-opacity="0.12"/>
+    <text x="88" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">01</text>
+    <text x="112" y="177" font-size="17" font-weight="700" fill="#0f172a">Analyze</text>
+    <text x="80" y="210" font-size="13" fill="#475569">Goal + explicit facts</text>
+    <text x="80" y="232" font-size="13" fill="#64748b">Requirements, constraints,</text>
+    <text x="80" y="250" font-size="13" fill="#64748b">context, contradictions</text>
+
+    <rect x="280" y="140" width="200" height="124" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="308" cy="172" r="14" fill="#6366f1" fill-opacity="0.12"/>
+    <text x="308" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">02</text>
+    <text x="332" y="177" font-size="17" font-weight="700" fill="#0f172a">Classify</text>
+    <text x="300" y="210" font-size="13" fill="#475569">Domain + fallback</text>
+    <text x="300" y="232" font-size="13" fill="#64748b">11 focused profiles plus</text>
+    <text x="300" y="250" font-size="13" fill="#64748b">General Purpose</text>
+
+    <rect x="500" y="140" width="200" height="124" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="528" cy="172" r="14" fill="#8b5cf6" fill-opacity="0.12"/>
+    <text x="528" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">03</text>
+    <text x="552" y="177" font-size="17" font-weight="700" fill="#0f172a">Compile</text>
+    <text x="520" y="210" font-size="13" fill="#475569">Level + suggestions</text>
+    <text x="520" y="232" font-size="13" fill="#64748b">Quick, Standard, Advanced</text>
+    <text x="520" y="250" font-size="13" fill="#64748b">labeled inferred additions</text>
+
+    <rect x="720" y="140" width="200" height="124" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="748" cy="172" r="14" fill="#f59e0b" fill-opacity="0.14"/>
+    <text x="748" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">04</text>
+    <text x="772" y="177" font-size="17" font-weight="700" fill="#0f172a">Validate</text>
+    <text x="740" y="210" font-size="13" fill="#475569">Schema + intent</text>
+    <text x="740" y="232" font-size="13" fill="#64748b">Zod schema, preserved goal,</text>
+    <text x="740" y="250" font-size="13" fill="#64748b">no empty or duplicate items</text>
+
+    <rect x="940" y="140" width="200" height="124" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="968" cy="172" r="14" fill="#10b981" fill-opacity="0.14"/>
+    <text x="968" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">05</text>
+    <text x="992" y="177" font-size="17" font-weight="700" fill="#0f172a">Output</text>
+    <text x="960" y="210" font-size="13" fill="#475569">Markdown or JSON</text>
+    <text x="960" y="232" font-size="13" fill="#64748b">Ready to paste or pipe;</text>
+    <text x="960" y="250" font-size="13" fill="#64748b">no diagnostics on stdout</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M266 202 H272"/>
+    <path d="M486 202 H492"/>
+    <path d="M706 202 H712"/>
+    <path d="M926 202 H932"/>
+  </g>
+  <g fill="#94a3b8">
+    <path d="M270 197 L278 202 L270 207 Z"/>
+    <path d="M490 197 L498 202 L490 207 Z"/>
+    <path d="M710 197 L718 202 L710 207 Z"/>
+    <path d="M930 197 L938 202 L930 207 Z"/>
+  </g>
+</svg>

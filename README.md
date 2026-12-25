@@ -1,55 +1,72 @@
-# Phrasix
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Phrasix — local-first prompt compiler. Say it simply. Build it clearly." width="100%">
+</p>
 
-> **Say it simply. Build it clearly.**
+<p align="center">
+  <a href="https://github.com/Tauseef666-ctrl/Phrasix/actions/workflows/ci.yml"><img src="https://github.com/Tauseef666-ctrl/Phrasix/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0-6366f1" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/node-%3E%3D22.13-0f172a" alt="Node.js 22.13 or newer">
+  <img src="https://img.shields.io/badge/license-Apache--2.0-14b8a6" alt="Apache-2.0 license">
+  <img src="https://img.shields.io/badge/network-none-22c55e" alt="Offline by default">
+</p>
+
+<p align="center">
+  <strong>Phrasix improves the instruction. The existing AI performs the task.</strong>
+</p>
+
+---
+
+## Contents
+
+- [What is Phrasix?](#what-is-phrasix)
+- [How it works](#how-it-works)
+- [Output levels](#output-levels)
+- [Quick start](#quick-start)
+- [Examples](#examples)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Status and verification](#status-and-verification)
+- [License](#license)
+
+## What is Phrasix?
 
 Phrasix is a local-first prompt compiler. It turns ordinary human language into clear, complete, technically useful prompts for existing AI systems.
 
-**Phrasix improves the instruction. The existing AI performs the task.**
+| It is                                                                 | It is not                                                                  |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| A deterministic prompt compiler and transformation CLI                | A chatbot, autonomous coding agent, model host, or OpenCode replacement    |
+| A reusable Agent Skill for supported coding agents                    | Something that builds websites, edits repositories, or runs shell commands |
+| Markdown and JSON output with Quick, Standard, and Advanced levels    | A service that needs a database, Docker, cloud backend, or API key         |
+| Offline by default: no paid API, account, telemetry, or network calls | An executor of the generated prompt                                        |
 
-## What it is
+## How it works
 
-- A deterministic prompt compiler / transformation CLI.
-- A reusable Agent Skill for supported coding agents.
-- Markdown and JSON output with Quick, Standard, and Advanced levels.
-- Offline by default: no paid API, account, telemetry, or network calls.
+<p align="center">
+  <img src="docs/assets/workflow.png" alt="Pipeline: analyze, classify, compile, validate, output" width="100%">
+</p>
 
-## What it is not
+```text
+Human idea → analyze intent → classify domain → extract explicit requirements
+→ enrich with labeled suggestions → compile → validate → Markdown/JSON
+```
 
-- Not a chatbot, autonomous coding agent, model host, or OpenCode replacement.
-- Does not build websites, edit repositories, run shell commands, or execute the generated prompt.
-- Does not require a database, Docker, cloud backend, or API key.
+The compiler never executes the task it describes. See [`docs/PROMPT_ENGINE.md`](docs/PROMPT_ENGINE.md) for the full pipeline.
 
-## Status
+## Output levels
 
-**MVP / 0.1.0 (provisional name).**
+<p align="center">
+  <img src="docs/assets/levels.png" alt="Quick, Standard, and Advanced output levels" width="100%">
+</p>
 
-Implemented and verified in this repository:
+| Level      | Best for                                  | What it adds                                       |
+| ---------- | ----------------------------------------- | -------------------------------------------------- |
+| `quick`    | Short, simple, or well-specified requests | Goal, explicit items, a few optional suggestions   |
+| `standard` | Everyday requests                         | Role, context, deliverables, labeled assumptions   |
+| `advanced` | Complex or high-constraint work           | Edge cases, acceptance criteria, validation checks |
 
-- Deterministic TypeScript core: analyzer, classifier, compiler, validator.
-- 11 domain profiles plus a General Purpose fallback.
-- Quick, Standard, and Advanced output levels.
-- Markdown and JSON output.
-- CLI: `compile`, `domains`, `config`, `doctor`, `--help`, `--version`.
-- File input/output, stdin piping, interactive input, safe overwrite protection.
-- Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
-- OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
-- Automated tests, linting, formatting, and type checking.
+## Quick start
 
-Not yet verified:
-
-- Freebuff and Kilo Code skill compatibility.
-- Android Termux, Windows, and macOS runtime validation.
-- npm publication and public GitHub release.
-- Permanent brand, npm package, and CLI name.
-
-`Phrasix` / `phrasix` is a **temporary name**; product identity is centralized so it can be renamed before publication.
-
-## Requirements
-
-- Node.js 22.13 or newer (tested locally with Node.js 26.15.0)
-- npm
-
-## Quick start from source
+Requirements: **Node.js 22.13 or newer** and **npm** (tested locally with Node.js 26.15.0).
 
 ```sh
 npm install
@@ -116,27 +133,65 @@ Web developer
 - Is there a preferred framework, hosting target, or existing codebase?
 ```
 
-Generated examples are in [`examples/`](examples/).
+More generated examples are in [`examples/`](examples/).
 
-## How it works
+## Project structure
 
 ```text
-Human idea → analyze intent → classify domain → extract explicit requirements
-→ enrich with labeled suggestions → compile → validate → Markdown/JSON
+Phrasix/
+├── src/
+│   ├── cli/            # Command-line entry point and command wiring
+│   ├── config/         # Local config load/save
+│   ├── core/           # Analyzer, classifier, compiler, schema, validator
+│   ├── domains/        # 11 domain profiles + General fallback
+│   ├── output/         # Markdown and JSON renderers
+│   └── identity.ts     # Provisional product name and version
+├── integrations/
+│   └── agent-skills/
+│       └── phrasix/    # Portable Agent Skill (SKILL.md)
+├── docs/
+│   ├── assets/         # README banner and diagrams
+│   └── *.md            # Guides and reference documentation
+├── examples/           # Sample ideas and golden outputs
+├── tests/              # Vitest unit and CLI tests
+├── blueprint.md        # Integration blueprint
+└── .github/            # CI, release workflow, issue/PR templates
 ```
-
-The compiler never executes the task it describes. See [`docs/PROMPT_ENGINE.md`](docs/PROMPT_ENGINE.md).
 
 ## Documentation
 
-- [`docs/INSTALLATION.md`](docs/INSTALLATION.md)
-- [`docs/CLI.md`](docs/CLI.md)
-- [`docs/USAGE.md`](docs/USAGE.md)
-- [`docs/PROMPT_ENGINE.md`](docs/PROMPT_ENGINE.md)
-- [`docs/DOMAINS.md`](docs/DOMAINS.md)
-- [`docs/AGENT_INTEGRATION.md`](docs/AGENT_INTEGRATION.md)
-- [`docs/LINUX.md`](docs/LINUX.md) · [`docs/TERMUX.md`](docs/TERMUX.md) · [`docs/WINDOWS.md`](docs/WINDOWS.md)
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) · [`ROADMAP.md`](ROADMAP.md) · [`CHANGELOG.md`](CHANGELOG.md)
+| Getting started                      | Reference                              | Project                                        |
+| ------------------------------------ | -------------------------------------- | ---------------------------------------------- |
+| [Installation](docs/INSTALLATION.md) | [CLI reference](docs/CLI.md)           | [Agent integration](docs/AGENT_INTEGRATION.md) |
+| [Usage guide](docs/USAGE.md)         | [Domains](docs/DOMAINS.md)             | [Contributing](CONTRIBUTING.md)                |
+| [Linux](docs/LINUX.md)               | [Prompt engine](docs/PROMPT_ENGINE.md) | [Security](SECURITY.md)                        |
+| [Windows](docs/WINDOWS.md)           | [Integration blueprint](blueprint.md)  | [Roadmap](ROADMAP.md)                          |
+| [Android Termux](docs/TERMUX.md)     |                                        | [Changelog](CHANGELOG.md)                      |
+
+## Status and verification
+
+**MVP / 0.1.0 (provisional name).**
+
+Implemented and verified in this repository:
+
+- Deterministic TypeScript core: analyzer, classifier, compiler, validator.
+- 11 domain profiles plus a General Purpose fallback.
+- Quick, Standard, and Advanced output levels.
+- Markdown and JSON output.
+- CLI: `compile`, `domains`, `config`, `doctor`, `--help`, `--version`.
+- File input/output, stdin piping, interactive input, safe overwrite protection.
+- Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
+- OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
+- Automated tests, linting, formatting, and type checking.
+
+Not yet verified:
+
+- Freebuff and Kilo Code skill compatibility.
+- Android Termux, Windows, and macOS runtime validation.
+- npm publication and public GitHub release.
+- Permanent brand, npm package, and CLI name.
+
+`Phrasix` / `phrasix` is a **temporary name**; product identity is centralized so it can be renamed before publication.
 
 ## License
 
