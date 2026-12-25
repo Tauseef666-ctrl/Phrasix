@@ -54,9 +54,9 @@ npm test
 
 ## Platform notes
 
-- Linux: validated locally on Node.js 26.15.0. See [`LINUX.md`](LINUX.md).
+- Linux: validated locally on Node.js 26.15.0 and in CI (`ubuntu-latest`, Node 22/24). See [`LINUX.md`](LINUX.md).
 - Termux: unverified. See [`TERMUX.md`](TERMUX.md).
-- Windows: unverified. See [`WINDOWS.md`](WINDOWS.md).
-- macOS: expected to work with standard Node.js; not explicitly tested yet.
+- Windows: partially validated in CI (`windows-latest`, Node 22/24); manual PowerShell checks pending. See [`WINDOWS.md`](WINDOWS.md).
+- macOS: expected to work with standard Node.js; CI validation blocked by GitHub-hosted runner capacity, not yet tested.
 
 No native binaries, database, Docker, or network connection are required for basic compilation.

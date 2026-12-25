@@ -179,12 +179,13 @@ Implemented and verified in this repository:
 - File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
+- Linux and Windows CI validation with Node.js 22 and 24 (67 tests on each).
 - Automated tests, linting, formatting, and type checking.
 
 Not yet verified:
 
 - Freebuff and Kilo Code skill compatibility.
-- Android Termux, Windows, and macOS runtime validation.
+- Android Termux and macOS runtime validation; Windows manual PowerShell checks and skill loading.
 - npm publication and public GitHub release.
 - Permanent brand, npm package, and CLI name.
 

@@ -1,6 +1,6 @@
 # Windows
 
-Status: **unverified** — expected to work with native Node.js and PowerShell, but not yet tested on a Windows machine.
+Status: **partially validated** — CI runs `npm ci`, `npm run build`, and `npm run check` (67 tests) on `windows-latest` with Node.js 22 and 24. Manual PowerShell terminal checks, `npm link`, and OpenCode skill loading on Windows remain unverified.
 
 ## Design for Windows
 
@@ -30,10 +30,11 @@ phrasix compile "Build a portfolio website"
 
 ## Validation checklist before marking supported
 
-- [ ] `npm install` and `npm run build` succeed
-- [ ] `npm run check` passes
-- [ ] Inline text, `--input`, `--output`, `--force`, and stdin piping work in PowerShell
-- [ ] `--help`, `--version`, `domains`, `config`, `doctor` work
-- [ ] Output files are UTF-8 and paths with spaces work
+- [x] `npm ci` and `npm run build` succeed (GitHub Actions `windows-latest`, Node 22/24)
+- [x] `npm run check` passes (GitHub Actions `windows-latest`, Node 22/24)
+- [x] Automated CLI tests cover inline text, `--input`, `--output`, `--force`, and piped stdin
+- [x] `--help`, `--version`, `domains`, `config`, `doctor` work in automated CLI tests
+- [x] Output files are UTF-8 and paths with spaces work in automated tests
+- [ ] PowerShell-native stdin piping (`Get-Content ... | phrasix compile`) manually verified
 - [ ] `npm link` exposes `phrasix` command
 - [ ] OpenCode skill loading tested on Windows if applicable
