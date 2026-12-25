@@ -14,7 +14,7 @@ let workDir = '';
 
 beforeEach(() => {
   configDir = mkdtempSync(path.join(os.tmpdir(), 'phrasix-config-'));
-  workDir = mkdtempSync(path.join(os.tmpdir(), 'phrasix-work-'));
+  workDir = mkdtempSync(path.join(os.tmpdir(), 'phrasix work-'));
 });
 
 afterEach(() => {
