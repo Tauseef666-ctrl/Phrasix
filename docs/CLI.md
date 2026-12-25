@@ -35,19 +35,22 @@ Options:
 | `-i, --input <file>`  | Read the request from a file                                       |
 | `-o, --output <file>` | Write output to a file                                             |
 | `--force`             | Allow overwriting an existing output file                          |
+| `--max-bytes <bytes>` | Maximum input size in bytes (default: 1048576, 1 MiB)              |
 
 Input rules:
 
-- Pass inline text, `--input <file>`, or pipe text to stdin.
-- Inline text and `--input` cannot be used together.
-- When run interactively in a terminal with no text/file/stdin, the CLI prompts for input.
-- Empty input is rejected.
+- Input precedence: positional text -> `--input <file>` -> piped stdin -> interactive prompt (TTY only). If positional text is present, `--input` is ignored.
+- The byte cap applies to every source. Set `PHRASIX_MAX_INPUT_BYTES` or pass `--max-bytes` to override the 1 MiB default.
+- Stdin is streamed as UTF-8, stops reading as soon as the cap is exceeded, strips BOM characters, and normalizes CRLF/CR to LF.
+- Input is treated as untrusted plain text; it is never executed or interpolated into a shell.
+- Empty or oversized input is rejected with exit code 2.
 - Inline text that starts with `-` must come after the `--` separator, e.g. `phrasix compile -- "- bullet one"`. For untrusted or multiline text, prefer `--input <file>` or stdin.
 
 Output rules:
 
-- stdout contains only the compiled prompt (Markdown or JSON), suitable for piping.
-- Diagnostics and errors go to stderr.
+- stdout contains only the compiled prompt (Markdown or JSON), suitable for piping; it never contains logs, spinners, warnings, or clarification questions.
+- Diagnostics, status messages, warnings, and clarification questions go to stderr.
+- Output writing handles backpressure and treats a closed pipe (`EPIPE`) as a clean exit.
 - Existing output files are never overwritten unless `--force` is passed.
 - JSON output is validated against the runtime schema before printing.
 
@@ -79,8 +82,11 @@ Reports version, Node version, platform, config path/status, domain count, and o
 
 ## Exit codes
 
-| Code | Meaning                                                                                                       |
-| ---: | ------------------------------------------------------------------------------------------------------------- |
-|    0 | Success (also `--help` / `--version`)                                                                         |
-|    1 | User/operational error: invalid input, file error, unknown domain, invalid/missing config value, config error |
-|    2 | CLI parse/usage error from argument parsing (unknown option or command, missing required option argument)     |
+| Code | Meaning                                                                                           |
+| ---: | ------------------------------------------------------------------------------------------------- |
+|    0 | Success (also `--help` / `--version`)                                                             |
+|    1 | Internal/runtime error                                                                            |
+|    2 | Invalid arguments/options, empty or oversized input, invalid config values or config file content |
+|    3 | Validation failure of the compiled prompt or rendered output                                      |
+|    4 | File I/O error or overwrite-blocked output                                                        |
+|  130 | Interrupted by `SIGINT`                                                                           |

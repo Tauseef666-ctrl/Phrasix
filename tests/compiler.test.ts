@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { analyzeInput, detectContradictions } from '../src/core/analyzer.js';
 import { classifyDomain } from '../src/core/classifier.js';
-import { compileRequest } from '../src/core/compiler.js';
+import { compileRequest, runPipeline } from '../src/core/pipeline.js';
 import { CompiledPromptSchema } from '../src/core/schema.js';
 import { validatePrompt } from '../src/core/validator.js';
 import { renderJson } from '../src/output/json.js';
@@ -140,22 +140,22 @@ describe('analysis and compilation', () => {
   });
 
   it('asks focused clarifications only when material details are missing', () => {
-    const vague = compileRequest({ input: 'Build a website' });
-    expect(vague.clarificationQuestions.length).toBeGreaterThan(0);
-    expect(vague.clarificationQuestions.length).toBeLessThanOrEqual(2);
+    const vague = runPipeline({ input: 'Build a website' });
+    expect(vague.diagnostics.clarificationQuestions.length).toBeGreaterThan(0);
+    expect(vague.diagnostics.clarificationQuestions.length).toBeLessThanOrEqual(2);
 
-    const specific = compileRequest({
+    const specific = runPipeline({
       input:
         'Build a portfolio website with hero, projects, and contact sections using React and TypeScript.',
     });
-    expect(specific.clarificationQuestions).toEqual([]);
+    expect(specific.diagnostics.clarificationQuestions).toEqual([]);
   });
 
   it('detects contradictions and contradictory requirements', () => {
-    const prompt = compileRequest({ input: 'Build a React app without React.' });
-    expect(prompt.warnings.length).toBeGreaterThan(0);
-    expect(prompt.warnings.join(' ')).toMatch(/contradiction/i);
-    expect(prompt.clarificationQuestions[0]).toMatch(/conflicting requirements/i);
+    const result = runPipeline({ input: 'Build a React app without React.' });
+    expect(result.diagnostics.warnings.length).toBeGreaterThan(0);
+    expect(result.diagnostics.warnings.join(' ')).toMatch(/contradiction/i);
+    expect(result.diagnostics.clarificationQuestions[0]).toMatch(/conflicting requirements/i);
 
     expect(detectContradictions('Build an offline app that syncs with a cloud API')).not.toEqual(
       [],
@@ -200,13 +200,15 @@ describe('analysis and compilation', () => {
       'edgeCases',
       'acceptanceCriteria',
       'validation',
-      'clarificationQuestions',
-      'warnings',
     ] as const) {
       for (const item of prompt[field]) {
         expect(markdown).toContain(item);
       }
     }
+    expect(markdown).not.toContain('## Warnings');
+    expect(markdown).not.toContain('## Clarification Needed');
+    expect(json).not.toContain('"warnings"');
+    expect(json).not.toContain('"clarificationQuestions"');
   });
 
   it('validator rejects malformed or intent-drifting prompts', () => {

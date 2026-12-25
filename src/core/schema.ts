@@ -35,8 +35,6 @@ export const CompiledPromptSchema = z.object({
   edgeCases: z.array(z.string()),
   acceptanceCriteria: z.array(z.string()),
   validation: z.array(z.string()),
-  clarificationQuestions: z.array(z.string()),
-  warnings: z.array(z.string()),
 });
 
 export type CompiledPrompt = z.infer<typeof CompiledPromptSchema>;

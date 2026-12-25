@@ -4,7 +4,7 @@ Phrasix uses one deterministic, local prompt-compilation core shared by every in
 
 ## Pipeline
 
-1. **Receive input** — trim and preserve the original request.
+1. **Receive input** (`src/cli/io.ts`) — resolve positional text -> `--input` -> piped stdin -> interactive prompt; stream UTF-8, enforce the byte cap (1 MiB default), strip BOM, normalize line endings, and preserve the original request.
 2. **Analyze** (`src/core/analyzer.ts`)
    - Split lines, bullets, and sentences.
    - Extract the goal (first request clause) from the original wording.
@@ -22,16 +22,19 @@ Phrasix uses one deterministic, local prompt-compilation core shared by every in
    - Pick the highest-scoring profile; record up to two related domains.
    - Fall back to `general` when nothing matches.
    - An explicit `--domain` overrides classification.
-4. **Enrich and compile** (`src/core/compiler.ts`)
+4. **Enrich** (`src/core/enricher.ts`)
    - Domain profiles supply suggested requirements/constraints, deliverables, assumptions, clarification rules, edge cases, acceptance criteria, and validation checks.
    - User facts (`requirements`, `constraints`, `context`) stay separate from inferred items (`suggestedRequirements`, `suggestedConstraints`, `assumptions`, `deliverables`).
-   - Suggestions are explicitly labeled optional in Markdown.
-5. **Validate** (`src/core/validator.ts`)
+5. **Compile** (`src/core/compiler.ts`, orchestrated by `src/core/pipeline.ts`)
+   - Assembles the level-specific compiled prompt from the analyzed request and enrichment.
+   - Warnings and clarification questions are returned as diagnostics, not embedded in the prompt.
+6. **Validate** (`src/core/validator.ts`)
    - Runtime Zod schema validation of the compiled prompt.
    - Invariants: non-empty goal, goal preserves original wording, no empty/duplicate list items.
    - Rendered output validation: JSON parses and matches the schema; Markdown includes the Goal section.
-6. **Serialize** (`src/output/markdown.ts`, `src/output/json.ts`)
+7. **Serialize** (`src/output/markdown.ts`, `src/output/json.ts`)
    - Markdown and JSON render the same compiled prompt object.
+   - Diagnostics (warnings and clarification questions) are formatted separately (`src/output/diagnostics.ts`) and written to stderr by the CLI; stdout stays clean.
 
 ## Levels
 
@@ -45,7 +48,7 @@ Advanced adds completeness, not filler.
 
 ## Clarification policy
 
-Questions come from domain rules and are asked only when key terms are missing from the input. Contradictions add a priority-resolution question. The number of questions is capped by level, and clarifications are not interrogations: optional details stay as labeled assumptions instead.
+Questions come from domain rules and are asked only when key terms are missing from the input. Contradictions add a priority-resolution question. The number of questions is capped by level, and clarifications are not interrogations: optional details stay as labeled assumptions instead. Clarification questions and warnings are emitted as diagnostics to stderr, never mixed into the compiled prompt.
 
 ## Intent preservation
 

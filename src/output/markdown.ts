@@ -29,8 +29,6 @@ export function renderMarkdown(prompt: CompiledPrompt): string {
   lines.push(...section('Acceptance Criteria', prompt.acceptanceCriteria));
   lines.push(...section('Validation', prompt.validation));
   lines.push(...section('Assumptions (adjust if incorrect)', prompt.assumptions));
-  lines.push(...section('Clarification Needed', prompt.clarificationQuestions));
-  lines.push(...section('Warnings', prompt.warnings));
 
   return `${lines.join('\n').trimEnd()}\n`;
 }

@@ -1,12 +1,7 @@
 import { DOMAIN_IDS, type DomainId } from '../domains/ids.js';
 import { DOMAIN_PROFILES } from '../domains/registry.js';
 import { matchesTerm, normalizeForMatch } from './text.js';
-
-export interface ClassificationResult {
-  domain: DomainId;
-  relatedDomains: DomainId[];
-  scores: Partial<Record<DomainId, number>>;
-}
+import type { ClassificationResult } from './types.js';
 
 function keywordWeight(keyword: string): number {
   return keyword.trim().split(/\s+/).length;

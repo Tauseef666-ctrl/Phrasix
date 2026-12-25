@@ -5,9 +5,9 @@ Status legend: **Done** (implemented and verified), **Partial** (implemented, so
 | Stage                               | Status  | Notes                                                                                                                   |
 | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Milestone 0 — Repository foundation | Done    | Apache-2.0 license, TypeScript/npm setup, tests, lint, formatting, CI config, community docs                            |
-| Milestone 1 — Deterministic core    | Done    | Types/Zod schema, analyzer, compiler, validator, Markdown/JSON output, golden-style tests                               |
+| Milestone 1 — Deterministic core    | Done    | Types/Zod schema, pipeline, analyzer, enricher, compiler, validator, Markdown/JSON output, golden-style tests           |
 | Milestone 2 — Domain enrichment     | Done    | 11 profiles + General fallback, 3 levels, assumptions/suggestions separation, clarification and contradiction detection |
-| Milestone 3 — CLI MVP               | Partial | All commands and file/stdin workflows implemented; Linux verified; Termux/Windows/macOS validation pending              |
+| Milestone 3 — CLI MVP               | Partial | Streaming I/O, exit codes, all commands implemented; Linux verified; Termux/Windows/macOS validation pending            |
 | Milestone 4 — Agent Skill           | Partial | Portable skill written; OpenCode v2.5.1 discovery, loading, and invocation verified; Freebuff and Kilo Code unverified  |
 | Milestone 5 — Public MVP release    | Planned | Cross-platform testing, final naming checks, npm publish, GitHub release                                                |
 | Later — Web interface               | Planned | Must reuse the same core compiler; not part of MVP                                                                      |

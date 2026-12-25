@@ -17,8 +17,8 @@ The output separates:
 - **Deliverables** — suggested expected output.
 - **Edge Cases / Acceptance Criteria / Validation** — Advanced level only.
 - **Assumptions** — labeled, only when relevant details are missing.
-- **Clarification Needed** — focused questions only when missing info is material.
-- **Warnings** — detected contradictions.
+
+Warnings (detected contradictions) and clarification questions are diagnostics, not part of the compiled prompt. The CLI writes them to **stderr**.
 
 ## Choosing a level
 
@@ -52,7 +52,7 @@ Markdown is ready to paste. JSON is structured for scripts and integrations:
 phrasix compile "Create a dashboard" --format json > prompt.json
 ```
 
-Both formats represent the same compiled prompt content.
+Both formats represent the same compiled prompt content. Diagnostics stay on stderr.
 
 ## File workflows
 
@@ -61,7 +61,7 @@ phrasix compile --input examples/idea.md --output prompt.md
 phrasix compile --input examples/idea.md --output prompt.md --force
 ```
 
-Files are read/written as UTF-8. Existing output files are protected unless `--force` is passed.
+Files are read/written as UTF-8. Existing output files are protected unless `--force` is passed. Input is capped at 1 MiB by default; override with `--max-bytes <bytes>` or `PHRASIX_MAX_INPUT_BYTES`.
 
 ## Piping and scripts
 
@@ -69,7 +69,7 @@ Files are read/written as UTF-8. Existing output files are protected unless `--f
 printf 'Build a REST API with authentication\n' | phrasix compile --format json | jq .goal
 ```
 
-stdout stays clean for pipes: it contains only the compiled prompt (contradiction warnings are a section inside that prompt). Status messages and errors go to stderr.
+stdout stays clean for pipes: it contains only the compiled prompt. Diagnostics (warnings and clarification questions), status messages, and errors go to stderr.
 
 ## Persistent defaults
 

@@ -17,8 +17,6 @@ const LIST_FIELDS = [
   'edgeCases',
   'acceptanceCriteria',
   'validation',
-  'clarificationQuestions',
-  'warnings',
 ] as const;
 
 export function validatePrompt(value: unknown): ValidationResult {

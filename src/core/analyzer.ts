@@ -8,6 +8,7 @@ import {
   splitSegments,
   type TextAddition,
 } from './text.js';
+import type { AnalyzedRequest } from './types.js';
 
 const NEGATIVE_CUE =
   /(?<![-\w])(?:must\s+not|mustn't|do\s+not|don't|should\s+not|shouldn't|avoid|without|never|exclude|forbid|prohibit|no(?![-\w])|only\b|max(?:imum)?|at\s+most|at\s+least|under|within|limit|cannot|can't|offline)\b/i;
@@ -17,14 +18,6 @@ const IMPERATIVE_START =
 
 const CONTEXT_CUE =
   /^(?:(?:this|it)\s+is\s+for\b|for\b)|\baimed\s+at\b|\btarget(?:ed)?\s+at\b|\bused\s+by\b/i;
-
-export interface AnalyzedRequest {
-  originalInput: string;
-  goal: string;
-  context: string[];
-  requirements: string[];
-  constraints: string[];
-}
 
 function normalizeItem(value: string): string {
   return capitalizeFirst(

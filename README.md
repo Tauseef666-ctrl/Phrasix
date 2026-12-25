@@ -90,6 +90,7 @@ phrasix compile "Create a cinematic animation" --domain animation
 phrasix compile "Build an application" --level advanced
 phrasix compile "Create a dashboard" --format json
 phrasix compile --input examples/idea.md --output prompt.md
+phrasix compile "Build a site" --max-bytes 4096
 phrasix domains
 phrasix config
 phrasix doctor
@@ -127,24 +128,20 @@ Web developer
 ## Assumptions (adjust if incorrect)
 
 - No specific framework, hosting target, or content was provided; sensible defaults are suggestions.
-
-## Clarification Needed
-
-- Is there a preferred framework, hosting target, or existing codebase?
 ```
 
-More generated examples are in [`examples/`](examples/).
+Warnings and clarification questions are diagnostics written to **stderr**; stdout contains only the compiled prompt. More generated examples are in [`examples/`](examples/).
 
 ## Project structure
 
 ```text
 Phrasix/
 ├── src/
-│   ├── cli/            # Command-line entry point and command wiring
+│   ├── cli/            # Entry point, I/O, exit codes, command modules
 │   ├── config/         # Local config load/save
-│   ├── core/           # Analyzer, classifier, compiler, schema, validator
+│   ├── core/           # Pipeline, analyzer, classifier, enricher, compiler, validator, schema, types
 │   ├── domains/        # 11 domain profiles + General fallback
-│   ├── output/         # Markdown and JSON renderers
+│   ├── output/         # Markdown/JSON renderers and diagnostics formatter
 │   └── identity.ts     # Provisional product name and version
 ├── integrations/
 │   └── agent-skills/
@@ -174,12 +171,12 @@ Phrasix/
 
 Implemented and verified in this repository:
 
-- Deterministic TypeScript core: analyzer, classifier, compiler, validator.
+- Deterministic TypeScript core: pipeline, analyzer, classifier, enricher, compiler, validator.
 - 11 domain profiles plus a General Purpose fallback.
 - Quick, Standard, and Advanced output levels.
 - Markdown and JSON output.
 - CLI: `compile`, `domains`, `config`, `doctor`, `--help`, `--version`.
-- File input/output, stdin piping, interactive input, safe overwrite protection.
+- File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
 - Automated tests, linting, formatting, and type checking.

@@ -71,7 +71,8 @@ describe('CLI', () => {
     expect(markdown.stdout).toContain('## Goal');
     expect(markdown.stdout).toContain('Build a portfolio website');
     expect(markdown.stdout).toContain('Website Development');
-    expect(markdown.stderr).toBe('');
+    expect(markdown.stdout).not.toContain('Clarification');
+    expect(markdown.stderr).toContain('Clarification questions');
 
     const json = runCli(['compile', 'Create a dashboard', '--format', 'json']);
     expect(json.status).toBe(0);
@@ -105,7 +106,7 @@ describe('CLI', () => {
     expect(original).toContain('Build a landing page');
 
     const second = runCli(['compile', '--input', inputFile, '--output', outputFile]);
-    expect(second.status).toBe(1);
+    expect(second.status).toBe(4);
     expect(second.stderr).toContain('already exists');
     expect(readFileSync(outputFile, 'utf8')).toBe(original);
 
@@ -116,24 +117,39 @@ describe('CLI', () => {
 
   it('reports errors with predictable exit codes', () => {
     const empty = runCli(['compile'], { input: '' });
-    expect(empty.status).toBe(1);
+    expect(empty.status).toBe(2);
     expect(empty.stderr).toContain('No input provided');
 
     const invalidDomain = runCli(['compile', 'Build a site', '--domain', 'unknown']);
-    expect(invalidDomain.status).toBe(1);
+    expect(invalidDomain.status).toBe(2);
     expect(invalidDomain.stderr).toContain('Unknown domain');
 
     const invalidLevel = runCli(['compile', 'Build a site', '--level', 'extreme']);
-    expect(invalidLevel.status).toBe(1);
+    expect(invalidLevel.status).toBe(2);
     expect(invalidLevel.stderr).toContain('Invalid level');
 
     const missingFile = runCli(['compile', '--input', path.join(workDir, 'missing.md')]);
-    expect(missingFile.status).toBe(1);
+    expect(missingFile.status).toBe(4);
     expect(missingFile.stderr).toContain('Could not read input file');
 
-    const both = runCli(['compile', 'Build a site', '--input', path.join(workDir, 'x.md')]);
-    expect(both.status).toBe(1);
-    expect(both.stderr).toContain('not both');
+    const positionalWins = runCli([
+      'compile',
+      'Build a site',
+      '--input',
+      path.join(workDir, 'x.md'),
+    ]);
+    expect(positionalWins.status).toBe(0);
+    expect(positionalWins.stdout).toContain('Build a site');
+
+    const oversized = runCli(['compile', 'Build a long site', '--max-bytes', '4']);
+    expect(oversized.status).toBe(2);
+    expect(oversized.stderr).toContain('Input exceeds maximum size');
+
+    const oversizedEnv = runCli(['compile', 'Build a long site'], {
+      env: { PHRASIX_MAX_INPUT_BYTES: '4' },
+    });
+    expect(oversizedEnv.status).toBe(2);
+    expect(oversizedEnv.stderr).toContain('Input exceeds maximum size');
 
     const unknownOption = runCli(['compile', 'Build a site', '--nope']);
     expect(unknownOption.status).toBe(2);
@@ -179,11 +195,11 @@ describe('CLI', () => {
     expect(parsed.level).toBe('advanced');
 
     const badKey = runCli(['config', 'set', 'color', 'blue']);
-    expect(badKey.status).toBe(1);
+    expect(badKey.status).toBe(2);
     expect(badKey.stderr).toContain('Unknown config key');
 
     const badValue = runCli(['config', 'set', 'level', 'extreme']);
-    expect(badValue.status).toBe(1);
+    expect(badValue.status).toBe(2);
     expect(badValue.stderr).toContain('must be one of');
 
     const upper = runCli(['config', 'set', 'level', 'QUICK']);
@@ -192,11 +208,21 @@ describe('CLI', () => {
     expect(current.level).toBe('quick');
   });
 
-  it('accepts leading-hyphen inline text after -- and treats CLI warnings as prompt content', () => {
+  it('accepts leading-hyphen inline text after -- and writes diagnostics to stderr only', () => {
     const bullet = runCli(['compile', '--', '- Build a website\n- using no JavaScript with React']);
     expect(bullet.status).toBe(0);
-    expect(bullet.stdout).toContain('Warnings');
-    expect(bullet.stdout).toContain('JavaScript is excluded');
+    expect(bullet.stdout).not.toContain('Warnings');
+    expect(bullet.stdout).not.toContain('Clarification');
+    expect(bullet.stderr).toContain('Warnings');
+    expect(bullet.stderr).toContain('JavaScript is excluded');
+    expect(bullet.stderr).toContain('Clarification questions');
+
+    const json = runCli(['compile', 'Build a React app without React.', '--format', 'json']);
+    expect(json.status).toBe(0);
+    const parsed = CompiledPromptSchema.parse(JSON.parse(json.stdout));
+    expect(parsed.goal).toBeTruthy();
+    expect(json.stdout).not.toContain('warnings');
+    expect(json.stderr).toContain('Warnings');
   });
 
   it('reports doctor diagnostics', () => {
@@ -212,7 +238,7 @@ describe('CLI', () => {
   it('fails clearly on invalid config files and unknown config actions', () => {
     writeFileSync(path.join(configDir, 'config.json'), '{not json');
     const broken = runCli(['compile', 'Build a site']);
-    expect(broken.status).toBe(1);
+    expect(broken.status).toBe(2);
     expect(broken.stderr).toContain('not valid JSON');
 
     const doctor = runCli(['doctor']);
@@ -220,7 +246,7 @@ describe('CLI', () => {
     expect(doctor.stdout).toContain('(invalid)');
 
     const action = runCli(['config', 'reset']);
-    expect(action.status).toBe(1);
+    expect(action.status).toBe(2);
     expect(action.stderr).toContain('Unknown config action');
   });
 });

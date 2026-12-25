@@ -7,9 +7,9 @@
   "bin": {
     "phrasix": "./dist/cli/index.js"
   },
-  "main": "./dist/core/compiler.js",
+  "main": "./dist/core/pipeline.js",
   "exports": {
-    ".": "./dist/core/compiler.js"
+    ".": "./dist/core/pipeline.js"
   },
   "files": [
     "dist",

@@ -16,7 +16,3 @@ Create a cinematic animation
 ## Deliverables (suggested)
 
 - Animation implementation or timeline specification
-
-## Clarification Needed
-
-- What is the duration, format, and aspect ratio or target platform?

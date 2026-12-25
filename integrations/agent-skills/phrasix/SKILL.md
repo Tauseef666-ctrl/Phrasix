@@ -135,15 +135,9 @@ Return the compiled prompt as Markdown (or JSON when requested) using these sect
 ## Assumptions (adjust if incorrect)
 
 - <labeled assumption>
-
-## Clarification Needed
-
-- <only material questions>
-
-## Warnings
-
-- <detected contradictions>
 ```
+
+Keep detected contradictions and clarification questions separate from the compiled prompt. The CLI writes them to stderr as diagnostics; do not embed them in the prompt body.
 
 ## Rules
 
@@ -161,7 +155,8 @@ Compiled (quick):
 
 - **Goal:** Create a cinematic animation
 - **Suggested Additions:** Define timing, easing, and clear start/end states; keep motion purposeful.
-- **Clarification Needed:** What is the duration, format, and aspect ratio or target platform?
+
+Diagnostics (separate from the prompt): What is the duration, format, and aspect ratio or target platform?
 
 User: "Build a portfolio website with hero, projects, and contact sections using React and TypeScript."
 

@@ -6,17 +6,17 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ### Added
 
-- Deterministic prompt compiler core: analyzer, keyword classifier, compiler, validator.
+- Deterministic prompt compiler core: pipeline, analyzer, keyword classifier, enricher, compiler, validator.
 - 11 domain profiles (`software`, `web`, `frontend`, `backend`, `application`, `design`, `animation`, `motion`, `3d`, `image`, `video`) plus `general` fallback.
 - Quick, Standard, and Advanced output levels.
 - Markdown and JSON serializers with schema validation.
-- Contradiction detection and focused clarification rules.
+- Contradiction detection and focused clarification rules; warnings and clarifications are emitted as stderr diagnostics.
 - Local config (`phrasix config`, `config set <key> <value>`).
 - CLI commands: `compile`, `domains`, `config`, `doctor`, `--help`, `--version`.
-- Inline text, file input/output, stdin piping, interactive input, and overwrite protection (`--force`).
+- Inline text, file input/output, bounded UTF-8 stdin streaming (1 MiB default cap, `--max-bytes`), interactive input, overwrite protection (`--force`), backpressure/EPIPE handling, and predictable exit codes (0/1/2/3/4/130).
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode project integration via `opencode.json` (discovery, loading, and invocation verified with OpenCode v2.5.1).
-- Vitest test suite (36 tests), ESLint, Prettier, strict TypeScript config, CI workflow, release workflow template.
+- Vitest test suite (67 tests), ESLint, Prettier, strict TypeScript config, CI workflow, release workflow template.
 - Apache-2.0 license and project documentation.
 
 ### Notes

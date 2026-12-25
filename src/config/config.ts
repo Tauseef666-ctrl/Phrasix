@@ -4,7 +4,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { DomainIdSchema, type DomainId } from '../domains/ids.js';
 import { resolveDomain } from '../domains/registry.js';
-import { UserError } from '../core/errors.js';
+import { InputError, IoError } from '../core/errors.js';
 import { FormatSchema, LevelSchema, type OutputFormat, type Level } from '../core/schema.js';
 import { CLI_NAME } from '../identity.js';
 
@@ -53,7 +53,7 @@ export async function loadConfig(): Promise<AppConfig> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return { ...DEFAULT_CONFIG };
     }
-    throw new UserError(
+    throw new IoError(
       `Could not read config file ${file}: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
@@ -62,11 +62,11 @@ export async function loadConfig(): Promise<AppConfig> {
   try {
     parsedJson = JSON.parse(raw);
   } catch {
-    throw new UserError(`Config file is not valid JSON: ${file}`);
+    throw new InputError(`Config file is not valid JSON: ${file}`);
   }
   const parsed = StoredConfigSchema.safeParse(parsedJson);
   if (!parsed.success) {
-    throw new UserError(
+    throw new InputError(
       `Config file is invalid (${file}): ${parsed.error.issues.map((issue) => issue.message).join('; ')}`,
     );
   }
@@ -84,8 +84,14 @@ export async function writeConfig(config: AppConfig): Promise<string> {
     format: config.format,
   };
   if (config.domain) stored.domain = config.domain;
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${JSON.stringify(stored, null, 2)}\n`, 'utf8');
+  try {
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, `${JSON.stringify(stored, null, 2)}\n`, 'utf8');
+  } catch (error) {
+    throw new IoError(
+      `Could not write config file ${file}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   return file;
 }
 
@@ -94,16 +100,16 @@ export function parseConfigValue(key: ConfigKey, value: string): Level | OutputF
   if (key === 'level') {
     const parsed = LevelSchema.safeParse(cleaned.toLowerCase());
     if (!parsed.success)
-      throw new UserError('Config "level" must be one of: quick, standard, advanced.');
+      throw new InputError('Config "level" must be one of: quick, standard, advanced.');
     return parsed.data;
   }
   if (key === 'format') {
     const parsed = FormatSchema.safeParse(cleaned.toLowerCase());
-    if (!parsed.success) throw new UserError('Config "format" must be one of: markdown, json.');
+    if (!parsed.success) throw new InputError('Config "format" must be one of: markdown, json.');
     return parsed.data;
   }
   const resolved = resolveDomain(cleaned);
-  if (!resolved) throw new UserError(`Unknown domain "${cleaned}".`);
+  if (!resolved) throw new InputError(`Unknown domain "${cleaned}".`);
   return resolved;
 }
 

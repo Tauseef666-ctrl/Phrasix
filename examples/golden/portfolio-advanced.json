@@ -46,7 +46,5 @@
   "validation": [
     "Check responsive behavior and keyboard navigation",
     "Validate the HTML structure and links"
-  ],
-  "clarificationQuestions": [],
-  "warnings": []
+  ]
 }
