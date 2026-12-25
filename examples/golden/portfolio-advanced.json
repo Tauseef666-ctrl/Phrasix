@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1",
+  "originalInput": "Build a portfolio website with hero, projects, and contact sections using React and TypeScript. It should work well on mobile and keyboard-only navigation.",
+  "domain": "web",
+  "relatedDomains": [
+    "frontend"
+  ],
+  "level": "advanced",
+  "goal": "Build a portfolio website",
+  "role": "Web developer",
+  "context": [],
+  "requirements": [
+    "Include hero",
+    "Include projects",
+    "Include contact sections",
+    "Use React",
+    "Use TypeScript",
+    "It should work well on mobile and keyboard-only navigation"
+  ],
+  "constraints": [],
+  "suggestedRequirements": [
+    "Use semantic HTML",
+    "Ensure a responsive layout across mobile, tablet, and desktop",
+    "Meet basic accessibility requirements: keyboard navigation, landmarks, and alt text",
+    "Include clear content hierarchy and working navigation"
+  ],
+  "suggestedConstraints": [
+    "Avoid unnecessary heavy dependencies",
+    "Avoid layout shift and broken links or assets"
+  ],
+  "deliverables": [
+    "Complete website files ready to run or host",
+    "Brief setup and run instructions"
+  ],
+  "assumptions": [],
+  "edgeCases": [
+    "Small mobile screens and large desktop displays",
+    "Keyboard-only navigation and reduced-motion preferences",
+    "Missing images, long text, and slow network conditions"
+  ],
+  "acceptanceCriteria": [
+    "All sections render correctly at common viewport sizes",
+    "Navigation and interactive elements work with keyboard and pointer",
+    "No console errors or broken assets"
+  ],
+  "validation": [
+    "Check responsive behavior and keyboard navigation",
+    "Validate the HTML structure and links"
+  ],
+  "clarificationQuestions": [],
+  "warnings": []
+}

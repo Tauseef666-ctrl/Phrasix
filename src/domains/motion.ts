@@ -1,0 +1,102 @@
+import type { DomainProfile } from './types.js';
+
+export const motionProfile: DomainProfile = {
+  id: 'motion',
+  label: 'Motion Design',
+  description: 'UI motion, micro-interactions, transitions, scroll effects, and choreography.',
+  keywords: [
+    'motion design',
+    'motion',
+    'micro-interaction',
+    'micro interaction',
+    'scroll animation',
+    'hover effect',
+    'transition',
+    'transitions',
+    'choreography',
+  ],
+  role: 'Motion designer',
+  suggestedRequirements: [
+    'Define clear timing, easing, and choreography',
+    'Keep interactions responsive and interruptible',
+    'Respect reduced-motion preferences',
+  ],
+  suggestedConstraints: [
+    'Avoid motion that distracts from the task',
+    'Do not block input or cause layout shift',
+  ],
+  deliverables: [
+    'Motion or interaction implementation or specification',
+    'Timing, easing, and fallback notes',
+  ],
+  assumptions: [
+    {
+      text: 'No specific library, duration, or platform target was provided; choices remain suggestions.',
+      whenMissing: [
+        'css',
+        'gsap',
+        'framer',
+        'framer motion',
+        'motion one',
+        'react',
+        'web',
+        'mobile',
+        'ios',
+        'android',
+        'milliseconds',
+        'ms',
+        'seconds',
+      ],
+    },
+  ],
+  clarifications: [
+    {
+      question: 'Which interaction or component should be animated, and what should trigger it?',
+      askIfMissing: [
+        'hover',
+        'click',
+        'scroll',
+        'load',
+        'mount',
+        'open',
+        'close',
+        'menu',
+        'button',
+        'card',
+        'modal',
+        'page',
+        'transition',
+      ],
+    },
+    {
+      question: 'Is a specific motion library or platform target required?',
+      askIfMissing: [
+        'css',
+        'gsap',
+        'framer',
+        'framer motion',
+        'motion one',
+        'lottie',
+        'web',
+        'mobile',
+        'ios',
+        'android',
+        'react',
+      ],
+    },
+  ],
+  edgeCases: [
+    'Rapid repeated interactions',
+    'Reduced-motion settings',
+    'Low-end devices and low frame rates',
+  ],
+  acceptanceCriteria: [
+    'Interactions feel responsive and consistent',
+    'Motion does not obscure content or block controls',
+    'Reduced-motion fallback is defined',
+  ],
+  validation: [
+    'Test interactions at real speed and across viewports',
+    'Check performance and reduced-motion behavior',
+  ],
+};

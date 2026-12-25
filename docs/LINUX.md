@@ -1,0 +1,32 @@
+# Linux
+
+Status: **basic Linux validation completed** in this repository's development environment; CachyOS-specific testing not yet recorded.
+
+## Tested in this workspace
+
+- Node.js 26.15.0, npm 12.2.3
+- `npm install`
+- `npm run build`
+- `npm run typecheck`
+- `npm run lint`
+- `npm test` — 36 tests passed
+- CLI smoke tests: `--help`, `--version`, `compile`, `domains`, `config`, `doctor`, file input/output, stdin piping, overwrite protection
+- `npm pack` and installation of the tarball into a clean temporary prefix; installed `phrasix` binary executed successfully
+- OpenCode v2.5.1 skill discovery, loading, and actual invocation via `opencode.json`
+
+## Setup
+
+```sh
+git clone https://github.com/Tauseef666-ctrl/Phrasix.git
+cd Phrasix
+npm install
+npm run build
+npm link
+phrasix doctor
+```
+
+Works with Bash and Zsh. Runtime dependencies (`commander`, `zod`) are pure JavaScript; no native binaries or Docker are required.
+
+## Config location
+
+`$XDG_CONFIG_HOME/phrasix/config.json`, or `~/.config/phrasix/config.json` by default. Override with `PHRASIX_CONFIG_DIR`.

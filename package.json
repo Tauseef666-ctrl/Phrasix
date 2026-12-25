@@ -1,0 +1,68 @@
+{
+  "name": "phrasix",
+  "version": "0.1.0",
+  "description": "Local-first prompt compiler: turns ordinary language into clear, structured AI-ready prompts.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "phrasix": "./dist/cli/index.js"
+  },
+  "main": "./dist/core/compiler.js",
+  "exports": {
+    ".": "./dist/core/compiler.js"
+  },
+  "files": [
+    "dist",
+    "integrations",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tauseef666-ctrl/Phrasix.git"
+  },
+  "keywords": [
+    "prompt-engineering",
+    "prompt-compiler",
+    "prompt-optimizer",
+    "typescript",
+    "nodejs",
+    "cli",
+    "agent-skills",
+    "open-source"
+  ],
+  "bugs": {
+    "url": "https://github.com/Tauseef666-ctrl/Phrasix/issues"
+  },
+  "homepage": "https://github.com/Tauseef666-ctrl/Phrasix#readme",
+  "dependencies": {
+    "commander": "^15.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

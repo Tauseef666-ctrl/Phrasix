@@ -1,0 +1,62 @@
+# Installation
+
+Phrasix is not published to npm yet. Install from source until the first public release.
+
+## From source
+
+Requirements: Node.js 22.13+ and npm.
+
+```sh
+git clone https://github.com/Tauseef666-ctrl/Phrasix.git
+cd Phrasix
+npm install
+npm run build
+npm run check
+```
+
+Run the built CLI directly:
+
+```sh
+node dist/cli/index.js --help
+```
+
+Or expose the provisional `phrasix` command locally:
+
+```sh
+npm link
+phrasix --version
+```
+
+`npm link` is a local development convenience. It is not required to use the CLI.
+
+## From a packed tarball
+
+```sh
+npm pack
+npm install -g ./phrasix-0.1.0.tgz
+phrasix --help
+```
+
+## Run without building (development)
+
+```sh
+npm run dev -- compile "Build a portfolio website"
+```
+
+## Verify the installation
+
+```sh
+phrasix --version
+phrasix domains
+phrasix doctor
+npm test
+```
+
+## Platform notes
+
+- Linux: validated locally on Node.js 26.15.0. See [`LINUX.md`](LINUX.md).
+- Termux: unverified. See [`TERMUX.md`](TERMUX.md).
+- Windows: unverified. See [`WINDOWS.md`](WINDOWS.md).
+- macOS: expected to work with standard Node.js; not explicitly tested yet.
+
+No native binaries, database, Docker, or network connection are required for basic compilation.
