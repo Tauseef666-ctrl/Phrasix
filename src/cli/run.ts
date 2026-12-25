@@ -32,6 +32,9 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
     if (error instanceof CommanderError) {
       return error.exitCode === 0 ? EXIT_CODES.SUCCESS : EXIT_CODES.INVALID_INPUT;
     }
+    if (error instanceof Error && error.name === 'AbortError') {
+      return EXIT_CODES.SIGINT;
+    }
     if (error instanceof UserError) {
       writeErr(`Error: ${error.message}`);
       return error.exitCode;
