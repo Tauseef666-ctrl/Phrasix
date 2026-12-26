@@ -82,6 +82,14 @@ phrasix compile "Refactor this function"   # uses configured defaults
 
 CLI flags override config values.
 
+## Local web UI
+
+```sh
+phrasix serve
+```
+
+Open `http://127.0.0.1:3210` in a browser. The page uses the same core compiler and stays local-only. See [`WEB.md`](WEB.md) for options, API details, and security boundaries.
+
 ## Using the Agent Skill
 
 In OpenCode, the repo's `opencode.json` exposes the skill from `integrations/agent-skills`. Ask the agent to compile a prompt, or invoke the `phrasix` skill explicitly. The skill returns the prompt and must not execute the described task. See [`AGENT_INTEGRATION.md`](AGENT_INTEGRATION.md).

@@ -1,6 +1,6 @@
 # Windows
 
-Status: **validated in GitHub Actions** — CI runs `npm ci`, `npm run build`, `npm run check` (72 tests), PowerShell stdin piping, `npm link`, and Kilo Code skill loading on `windows-latest` with Node.js 22 and 24. Not manually run on a local Windows desktop, and OpenCode skill loading was not directly tested on Windows.
+Status: **validated in GitHub Actions** — CI runs `npm ci`, `npm run build`, `npm run check` (79 tests), PowerShell stdin piping, `npm link`, and Kilo Code skill loading on `windows-latest` with Node.js 22 and 24. Not manually run on a local Windows desktop, and OpenCode skill loading was not directly tested on Windows.
 
 ## Design for Windows
 

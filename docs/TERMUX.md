@@ -42,7 +42,17 @@ npm run build
 - Config path resolved to `/data/data/com.termux/files/home/.config/phrasix/config.json` with host `XDG_CONFIG_HOME` unset; `config set` persisted.
 - `npm run typecheck`, `npm run lint`, and `npm run format:check` passed.
 - `npm test` failed before running tests because Vitest's rolldown dependency could not load a native binding on Termux (`Error: Cannot find native binding`, missing `@rolldown/binding-wasm32-wasi`). This affects dev/test tooling only; the built CLI works.
-- Not tested: physical Android device/kernel, OpenCode skill loading on Termux.
+- Not tested: physical Android device/kernel, local web UI in an Android browser, OpenCode skill loading on Termux.
+
+## Local web UI on Termux
+
+The web UI uses Node's built-in `http` module, so it adds no native dependencies:
+
+```sh
+node dist/cli/index.js serve
+```
+
+Open `http://127.0.0.1:3210` in the Android browser. Browser validation on a physical Android device is still pending; this is part of the checklist below.
 
 ## Validation checklist
 
@@ -52,5 +62,6 @@ npm run build
 - [x] `compile` works with inline text, stdin, `--input`, `--output`
 - [ ] `npm test` passes — blocked in rootfs by Vitest/rolldown native binding; built CLI verified instead
 - [x] Config path resolves under Termux home directory
+- [ ] Local web UI opens and compiles in a physical Termux browser
 - [ ] OpenCode skill loading tested on Termux if OpenCode is available there
 - [ ] Physical Android device/kernel tested

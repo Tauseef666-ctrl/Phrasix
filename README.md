@@ -94,6 +94,7 @@ phrasix compile "Build a site" --max-bytes 4096
 phrasix domains
 phrasix config
 phrasix doctor
+phrasix serve
 ```
 
 Example Markdown output for `phrasix compile "Build a portfolio website"`:
@@ -142,6 +143,7 @@ Phrasix/
 │   ├── core/           # Pipeline, analyzer, classifier, enricher, compiler, validator, schema, types
 │   ├── domains/        # 11 domain profiles + General fallback
 │   ├── output/         # Markdown/JSON renderers and diagnostics formatter
+│   ├── web/            # Local-only HTTP server and browser UI
 │   └── identity.ts     # Provisional product name and version
 ├── integrations/
 │   └── agent-skills/
@@ -162,8 +164,8 @@ Phrasix/
 | [Installation](docs/INSTALLATION.md) | [CLI reference](docs/CLI.md)           | [Agent integration](docs/AGENT_INTEGRATION.md) |
 | [Usage guide](docs/USAGE.md)         | [Domains](docs/DOMAINS.md)             | [Contributing](CONTRIBUTING.md)                |
 | [Linux](docs/LINUX.md)               | [Prompt engine](docs/PROMPT_ENGINE.md) | [Security](SECURITY.md)                        |
-| [Windows](docs/WINDOWS.md)           | [Integration blueprint](blueprint.md)  | [Roadmap](ROADMAP.md)                          |
-| [Android Termux](docs/TERMUX.md)     |                                        | [Changelog](CHANGELOG.md)                      |
+| [Windows](docs/WINDOWS.md)           | [Local web UI](docs/WEB.md)            | [Roadmap](ROADMAP.md)                          |
+| [Android Termux](docs/TERMUX.md)     | [Integration blueprint](blueprint.md)  | [Changelog](CHANGELOG.md)                      |
 
 ## Status and verification
 
@@ -175,13 +177,14 @@ Implemented and verified in this repository:
 - 11 domain profiles plus a General Purpose fallback.
 - Quick, Standard, and Advanced output levels.
 - Markdown and JSON output.
-- CLI: `compile`, `domains`, `config`, `doctor`, `--help`, `--version`.
+- CLI: `compile`, `domains`, `config`, `doctor`, `serve`, `--help`, `--version`.
 - File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
+- Local web UI (`phrasix serve`): loopback-only server, browser form, Markdown/JSON output, separate diagnostics, capped input, verified by automated tests and a manual Linux smoke test.
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
 - Kilo Code skill discovery verified with `kilo 7.8.40`, `kilocode 7.10.0`, and Windows CI (`@kilocode/cli@7.10.0`).
 - Freebuff 0.2.39 import/scan discovered and parsed the skill; full in-session invocation requires a logged-in account and is not verified.
-- Linux and Windows CI validation with Node.js 22 and 24 (72 tests on each, including golden fixtures).
+- Linux and Windows CI validation with Node.js 22 and 24 (79 tests on each, including golden fixtures and web UI server tests).
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked by a Vitest/rolldown native-binding issue and physical Android devices are untested.
 - Packed tarball (`npm pack`) install and CLI smoke test verified locally.
@@ -190,7 +193,7 @@ Implemented and verified in this repository:
 Not yet verified:
 
 - macOS runtime validation.
-- Physical Android device/kernel validation and OpenCode skill loading on Termux.
+- Physical Android device/kernel validation, web UI browser testing on Termux, and OpenCode skill loading on Termux.
 - Freebuff end-to-end skill invocation (login required).
 - npm publication and public GitHub release.
 - Permanent brand, npm package, and CLI name.

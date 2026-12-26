@@ -13,6 +13,7 @@ Command name: `phrasix` (provisional). Run `phrasix --help` for the built-in hel
 | `phrasix config`                   | Show current local configuration        |
 | `phrasix config set <key> <value>` | Update a config value                   |
 | `phrasix doctor`                   | Show environment and config diagnostics |
+| `phrasix serve [--port <n>]`       | Start the local web UI on 127.0.0.1     |
 
 ## `compile`
 
@@ -79,6 +80,17 @@ Config file location:
 ## `doctor`
 
 Reports version, Node version, platform, config path/status, domain count, and offline status. It does not alter files.
+
+## `serve`
+
+Starts the local web UI bound to `127.0.0.1` on port `3210` by default.
+
+```sh
+phrasix serve
+phrasix serve --port 4000
+```
+
+See [`WEB.md`](WEB.md) for the UI and local API details.
 
 ## Exit codes
 

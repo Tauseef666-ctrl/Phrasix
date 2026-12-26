@@ -12,11 +12,12 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Markdown and JSON serializers with schema validation.
 - Contradiction detection and focused clarification rules; warnings and clarifications are emitted as stderr diagnostics.
 - Local config (`phrasix config`, `config set <key> <value>`).
-- CLI commands: `compile`, `domains`, `config`, `doctor`, `--help`, `--version`.
+- CLI commands: `compile`, `domains`, `config`, `doctor`, `serve`, `--help`, `--version`.
+- Local web UI via `phrasix serve` (loopback-only HTTP server, browser form, local `/api/compile`, separate diagnostics, input cap, security headers).
 - Inline text, file input/output, bounded UTF-8 stdin streaming (1 MiB default cap, `--max-bytes`), interactive input, overwrite protection (`--force`), backpressure/EPIPE handling, and predictable exit codes (0/1/2/3/4/130).
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode project integration via `opencode.json` (discovery, loading, and invocation verified with OpenCode v2.5.1).
-- Vitest test suite (72 tests) including golden fixture coverage for Markdown and JSON output, ESLint, Prettier, strict TypeScript config, CI on Linux and Windows (Node 22/24), release workflow template.
+- Vitest test suite (79 tests) including golden fixture and local web server coverage, ESLint, Prettier, strict TypeScript config, CI on Linux and Windows (Node 22/24), release workflow template.
 - `.gitattributes` enforcing LF line endings across platforms.
 - Apache-2.0 license and project documentation.
 
@@ -25,6 +26,6 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Package/CLI/brand names are provisional.
 - Linux and Windows CI verified, including Windows PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
 - Kilo Code skill discovery verified with `kilo 7.8.40` and `kilocode 7.10.0`; Freebuff 0.2.39 import/scan discovered the skill, but in-session invocation requires login and was not tested.
-- Termux rootfs built-CLI validation completed; `npm test` is blocked by a Vitest/rolldown native-binding issue, and physical Android devices are untested.
+- Termux rootfs built-CLI validation completed; `npm test` is blocked by a Vitest/rolldown native-binding issue, and physical Android devices (including web UI browser testing) are pending.
 - macOS validation pending.
 - Packed tarball install and CLI smoke test verified locally; not yet published to npm.

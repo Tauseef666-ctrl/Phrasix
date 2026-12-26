@@ -51,13 +51,14 @@ npm run dev -- compile "Build a portfolio website"
 phrasix --version
 phrasix domains
 phrasix doctor
+phrasix serve   # open http://127.0.0.1:3210 in a browser
 npm test
 ```
 
 ## Platform notes
 
 - Linux: validated locally on Node.js 26.15.0 and in CI (`ubuntu-latest`, Node 22/24). See [`LINUX.md`](LINUX.md).
-- Termux: built CLI validated in a Termux rootfs (`nodejs-lts` 24.24.0, npm 12.2.3); physical Android device and `npm test` (Vitest/rolldown native binding) are not verified. See [`TERMUX.md`](TERMUX.md).
+- Termux: built CLI validated in a Termux rootfs (`nodejs-lts` 24.24.0, npm 12.2.3); physical Android device, web UI browser use, and `npm test` (Vitest/rolldown native binding) are not verified. See [`TERMUX.md`](TERMUX.md) and [`WEB.md`](WEB.md).
 - Windows: validated in CI (`windows-latest`, Node 22/24), including PowerShell stdin piping, `npm link`, and Kilo Code skill loading. See [`WINDOWS.md`](WINDOWS.md).
 - macOS: expected to work with standard Node.js; CI validation blocked by GitHub-hosted runner capacity, not yet tested.
 

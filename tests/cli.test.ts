@@ -58,6 +58,7 @@ describe('CLI', () => {
     expect(help.stdout).toContain('domains');
     expect(help.stdout).toContain('config');
     expect(help.stdout).toContain('doctor');
+    expect(help.stdout).toContain('serve');
 
     const version = runCli(['--version']);
     expect(version.status).toBe(0);
@@ -223,6 +224,12 @@ describe('CLI', () => {
     expect(parsed.goal).toBeTruthy();
     expect(json.stdout).not.toContain('warnings');
     expect(json.stderr).toContain('Warnings');
+  });
+
+  it('validates serve port values', () => {
+    const invalid = runCli(['serve', '--port', '0']);
+    expect(invalid.status).toBe(2);
+    expect(invalid.stderr).toContain('Invalid --port');
   });
 
   it('reports doctor diagnostics', () => {
