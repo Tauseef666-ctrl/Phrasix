@@ -184,6 +184,7 @@ Implemented and verified in this repository:
 - Linux and Windows CI validation with Node.js 22 and 24 (67 tests on each).
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked by a Vitest/rolldown native-binding issue and physical Android devices are untested.
+- Packed tarball (`npm pack`) install and CLI smoke test verified locally.
 - Automated tests, linting, formatting, and type checking.
 
 Not yet verified:

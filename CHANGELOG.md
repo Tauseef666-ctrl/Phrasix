@@ -27,4 +27,4 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Kilo Code skill discovery verified with `kilo 7.8.40` and `kilocode 7.10.0`; Freebuff 0.2.39 import/scan discovered the skill, but in-session invocation requires login and was not tested.
 - Termux rootfs built-CLI validation completed; `npm test` is blocked by a Vitest/rolldown native-binding issue, and physical Android devices are untested.
 - macOS validation pending.
-- Not yet published to npm.
+- Packed tarball install and CLI smoke test verified locally; not yet published to npm.
