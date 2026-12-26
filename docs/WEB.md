@@ -1,6 +1,6 @@
 # Local Web UI
 
-Status: **verified locally on Linux** with automated server tests and a manual smoke test, and the server's page and `/api/compile` were verified with HTTP requests on physical Termux. The UI is a small local-only server that reuses the same deterministic core compiler as the CLI. Physical Termux browser interaction is still pending.
+Status: **verified locally on Linux** with automated server tests, a manual smoke test, and a headless Chromium 159 browser interaction pass, and the server's page and `/api/compile` were verified with HTTP requests on physical Termux. The UI is a small local-only server that reuses the same deterministic core compiler as the CLI. Physical Termux browser interaction is still pending.
 
 ## Start
 
@@ -33,6 +33,18 @@ node dist/cli/index.js serve
 - Compile, copy the prompt, and view diagnostics separately.
 
 The page makes no external requests and loads no external assets. Input is treated as plain text and is never executed. The default input cap is 1 MiB.
+
+## Browser interaction check (Linux)
+
+Verified with headless Chromium 159 driven through Chrome DevTools against `node dist/cli/index.js serve --port 3215`:
+
+- Loaded `/`, filled the form, selected level, format, and domain, and compiled.
+- Markdown output rendered with auto-detected `web` domain and a contradiction warning plus clarification question in the separate Diagnostics section.
+- JSON output rendered with an explicit `web` domain override and Quick level.
+- Copy button reported "Copied to clipboard." in the page status.
+- Browser console showed no messages; network requests were only `GET /` and `POST /api/compile` on `127.0.0.1`.
+
+Physical Android browser interaction is still unchecked; see [`TERMUX.md`](TERMUX.md).
 
 ## Local API
 

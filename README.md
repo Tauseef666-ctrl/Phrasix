@@ -165,8 +165,8 @@ Phrasix/
 | [Usage guide](docs/USAGE.md)         | [Domains](docs/DOMAINS.md)             | [Contributing](CONTRIBUTING.md)                |
 | [Linux](docs/LINUX.md)               | [Prompt engine](docs/PROMPT_ENGINE.md) | [Security](SECURITY.md)                        |
 | [Windows](docs/WINDOWS.md)           | [Local web UI](docs/WEB.md)            | [Roadmap](ROADMAP.md)                          |
-| [Android Termux](docs/TERMUX.md)     | [Integration blueprint](blueprint.md)  | [Roadmap](ROADMAP.md)                          |
-|                                      | [Release checklist](docs/RELEASE.md)   | [Changelog](CHANGELOG.md)                      |
+| [Android Termux](docs/TERMUX.md)     | [Integration blueprint](blueprint.md)  | [Release checklist](docs/RELEASE.md)           |
+|                                      |                                        | [Changelog](CHANGELOG.md)                      |
 
 ## Status and verification
 
@@ -180,7 +180,7 @@ Implemented and verified in this repository:
 - Markdown and JSON output.
 - CLI: `compile`, `domains`, `config`, `doctor`, `serve`, `--help`, `--version`.
 - File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
-- Local web UI (`phrasix serve`): loopback-only server, browser form, Markdown/JSON output, separate diagnostics, capped input, verified by automated tests and a manual Linux smoke test.
+- Local web UI (`phrasix serve`): loopback-only server, browser form, Markdown/JSON output, separate diagnostics, capped input, verified by automated tests, a manual Linux smoke test, and a headless Chromium 159 interaction pass on Linux (form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, loopback-only requests).
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`, and skill loading verified on Termux with OpenCode v2.6.7.
 - Kilo Code skill discovery verified with `kilo 7.8.40`, `kilocode 7.10.0`, and Windows CI (`@kilocode/cli@7.10.0`).

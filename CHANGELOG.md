@@ -18,6 +18,7 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ### Documentation
 
+- Recorded a Linux headless Chromium 159 browser interaction pass for the local web UI: form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, and loopback-only requests; physical Android browser interaction remains pending.
 - Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs; Android browser interaction remains pending.
 
 ## [0.1.0] — 2026-12-25
