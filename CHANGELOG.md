@@ -9,6 +9,8 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Golden fixtures for the remaining 8 domains (software, frontend, application, design, motion, 3d, video, general), bringing coverage to all 12 domains.
 - Domain registry invariant tests for profile completeness, clarification/assumption rules, and explicit domain overrides.
 - Linux CI tarball smoke test: pack, install into a temporary project, run the CLI, and import library exports.
+- Product identity invariant tests keeping `src/identity.ts` version/CLI name in sync with `package.json`.
+- Release workflow guard verifying the pushed tag matches `package.json` version, and a release checklist in `docs/RELEASE.md`.
 
 ### Fixed
 

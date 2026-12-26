@@ -19,6 +19,9 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
+      - name: Verify tag matches package version
+        run: |
+          node -e "const { readFileSync } = require('node:fs'); const pkg = JSON.parse(readFileSync('package.json', 'utf8')); const tag = process.env.GITHUB_REF_NAME; if (tag !== 'v' + pkg.version) { console.error('Tag ' + tag + ' does not match package version v' + pkg.version); process.exit(1); }"
       - run: npm ci
       - run: npm run check
       - run: npm run build
