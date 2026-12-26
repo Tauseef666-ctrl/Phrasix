@@ -37,6 +37,8 @@ npm install -g ./phrasix-0.1.0.tgz
 phrasix --help
 ```
 
+Verified locally: `npm pack` produces `phrasix-0.1.0.tgz`, and installing that tarball in a temporary project exposes the `phrasix` CLI and library exports (`compileRequest`, `runPipeline`).
+
 ## Run without building (development)
 
 ```sh
