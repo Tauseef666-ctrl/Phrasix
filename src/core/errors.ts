@@ -30,3 +30,13 @@ export class IoError extends UserError {
     this.name = 'IoError';
   }
 }
+
+export class ProcessExitError extends Error {
+  readonly exitCode: number;
+
+  constructor(exitCode: number) {
+    super(`Process exited with code ${exitCode}`);
+    this.name = 'ProcessExitError';
+    this.exitCode = exitCode;
+  }
+}

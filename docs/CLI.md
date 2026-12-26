@@ -4,16 +4,18 @@ Command name: `phrasix` (provisional). Run `phrasix --help` for the built-in hel
 
 ## Global
 
-| Command                            | Description                             |
-| ---------------------------------- | --------------------------------------- |
-| `phrasix --help`                   | Show help                               |
-| `phrasix --version`, `-v`          | Show version                            |
-| `phrasix compile [text] [options]` | Compile a request into a prompt         |
-| `phrasix domains`                  | List supported domain IDs               |
-| `phrasix config`                   | Show current local configuration        |
-| `phrasix config set <key> <value>` | Update a config value                   |
-| `phrasix doctor`                   | Show environment and config diagnostics |
-| `phrasix serve [--port <n>]`       | Start the local web UI on 127.0.0.1     |
+| Command                            | Description                                                 |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `phrasix --help`                   | Show help                                                   |
+| `phrasix --version`, `-v`          | Show version                                                |
+| `phrasix compile [text] [options]` | Compile a request into a prompt                             |
+| `phrasix domains`                  | List supported domain IDs                                   |
+| `phrasix config`                   | Show current local configuration                            |
+| `phrasix config set <key> <value>` | Update a config value                                       |
+| `phrasix doctor`                   | Show environment and config diagnostics                     |
+| `phrasix serve [--port <n>]`       | Start the local web UI on 127.0.0.1                         |
+| `phrasix layer [action]`           | Toggle, inspect, or install the shared project prompt layer |
+| `phrasix launch <agent> <request>` | Compile a request and open it in an agent                   |
 
 ## `compile`
 
@@ -91,6 +93,36 @@ phrasix serve --port 4000
 ```
 
 See [`WEB.md`](WEB.md) for the UI and local API details.
+
+## `layer`
+
+Manages the optional project-local prompt layer shared by supported agents. The config lives in `.phrasix/layer.json`; the CLI searches upward from the current directory to find an existing project config.
+
+```sh
+phrasix layer status
+phrasix layer on
+phrasix layer off
+phrasix layer install
+phrasix layer install --force
+```
+
+- `on` / `off` set `enabled` and preserve `level` and `domain`.
+- `status` prints the current state and config file path.
+- `install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. It refuses to overwrite existing files unless `--force` is passed, and warns if `phrasix/layer` is not resolvable from the project.
+- `level` and `domain` can be set by editing `.phrasix/layer.json` directly.
+
+See [`LAYER.md`](LAYER.md) for setup, skip rules, and verification details.
+
+## `launch`
+
+Compiles a request with the shared layer and opens an agent with `--prompt`:
+
+```sh
+phrasix launch opencode "Build a portfolio website"
+phrasix launch kilo "Build a portfolio website"
+```
+
+Supported agents: `opencode`, `kilo` (alias `kilocode`), and `freebuff`. Freebuff is not supported by `launch` because Freebuff 0.2.39 has no initial-prompt flag; the command exits with code 2 and explains the manual fallback. If the layer is off, the original request is passed through and a note is written to stderr.
 
 ## Exit codes
 

@@ -1,6 +1,6 @@
 # Local Web UI
 
-Status: **verified locally on Linux** with automated server tests, a manual smoke test, and a headless Chromium 159 browser interaction pass, and the server's page and `/api/compile` were verified with HTTP requests on physical Termux. The UI is a small local-only server that reuses the same deterministic core compiler as the CLI. Physical Termux browser interaction is still pending.
+Status: **verified locally on Linux** with automated server tests, a manual smoke test, and a headless Chromium 159 browser interaction pass, and the server's page and `/api/compile` were verified with HTTP requests on physical Termux. The user also confirmed the local web UI works visually in the Android browser on their physical device. The UI is a small local-only server that reuses the same deterministic core compiler as the CLI.
 
 ## Start
 
@@ -44,7 +44,7 @@ Verified with headless Chromium 159 driven through Chrome DevTools against `node
 - Copy button reported "Copied to clipboard." in the page status.
 - Browser console showed no messages; network requests were only `GET /` and `POST /api/compile` on `127.0.0.1`.
 
-Physical Android browser interaction is still unchecked; see [`TERMUX.md`](TERMUX.md).
+Physical Android browser interaction was confirmed visually by the user on their device; see [`TERMUX.md`](TERMUX.md).
 
 ## Local API
 
@@ -96,4 +96,4 @@ The same local server is intended to work in Termux:
 phrasix serve
 ```
 
-Then open `http://127.0.0.1:3210` in the Android browser. The server's page (security headers, title) and `/api/compile` (Markdown, JSON, and `415` for a wrong content type) were verified on a physical Android 16 device in Termux with HTTP requests, but browser interaction (form controls, Copy button, diagnostics display) has not yet been verified in an Android browser; use the checklist in [`TERMUX.md`](TERMUX.md).
+Then open `http://127.0.0.1:3210` in the Android browser. The server's page (security headers, title) and `/api/compile` (Markdown, JSON, and `415` for a wrong content type) were verified on a physical Android 16 device in Termux with HTTP requests. The user confirmed the local web UI works visually in the Android browser on their physical device; see the checklist in [`TERMUX.md`](TERMUX.md).

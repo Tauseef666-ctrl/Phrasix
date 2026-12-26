@@ -7,8 +7,9 @@ Status: **not yet published**. This document is the checklist for the first publ
 - [ ] Confirm the permanent brand, npm package name, CLI name, and skill name. `phrasix` is still provisional (it was unclaimed on npm when last checked).
 - [ ] Configure npm publishing authentication: either add an `NPM_TOKEN` GitHub Actions secret with publish rights, or configure npm trusted publishing for this repository and remove reliance on a long-lived token.
 - [ ] Complete macOS validation (GitHub-hosted macOS runners were capacity-constrained when CI was set up).
-- [ ] Complete Android browser interaction testing for `phrasix serve` on the physical Termux device. The server page and `/api/compile` are verified over HTTP; browser form interaction is still pending.
+- [x] Complete Android browser interaction testing for `phrasix serve` on the physical Termux device. The user confirmed the local web UI works visually in the Android browser on their physical device.
 - [ ] Complete Freebuff end-to-end skill invocation with a logged-in account (discovery is verified; in-session invocation is not).
+- [ ] Run the OpenCode and Kilo layer plugins with a real model provider. Hook execution and persisted compiled prompts were verified with an unavailable model; no model response was generated.
 
 ## Pre-release verification
 
@@ -30,7 +31,13 @@ Status: **not yet published**. This document is the checklist for the first publ
    ./node_modules/.bin/phrasix --version
    ./node_modules/.bin/phrasix doctor
    ./node_modules/.bin/phrasix compile "Build a portfolio website" --level quick
+   ./node_modules/.bin/phrasix layer status
+   ./node_modules/.bin/phrasix layer install
+   test -f .opencode/plugins/phrasix-layer.ts
+   test -f .kilo/plugin/phrasix-layer.ts
+   test -f .agents/skills/phrasix/SKILL.md
    node --input-type=module -e "import { compileRequest } from 'phrasix'; if (compileRequest({ input: 'Build a website' }).domain !== 'web') process.exit(1);"
+   node --input-type=module -e "import { applyLayer } from 'phrasix/layer'; if (typeof applyLayer !== 'function') process.exit(1);"
    ```
 
 3. Confirm CI is green on `main` for the release commit (Ubuntu and Windows, Node 22/24, including the Linux tarball smoke step).

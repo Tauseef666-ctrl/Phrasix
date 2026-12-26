@@ -93,3 +93,16 @@ Open `http://127.0.0.1:3210` in a browser. The page uses the same core compiler 
 ## Using the Agent Skill
 
 In OpenCode, the repo's `opencode.json` exposes the skill from `integrations/agent-skills`. Ask the agent to compile a prompt, or invoke the `phrasix` skill explicitly. The skill returns the prompt and must not execute the described task. See [`AGENT_INTEGRATION.md`](AGENT_INTEGRATION.md).
+
+## Automatic agent layer
+
+For OpenCode and Kilo Code, an optional project-local layer compiles eligible prompts automatically before the agent sees them. It is shared through `.phrasix/layer.json` and can be toggled on or off:
+
+```sh
+phrasix layer install
+phrasix layer on
+phrasix launch opencode "Build a portfolio website"
+phrasix layer off
+```
+
+Freebuff has no verified prompt hook, so it remains manual/skill-based. See [`LAYER.md`](LAYER.md) for setup, skip rules, and the side-by-side workflow.

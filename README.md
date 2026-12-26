@@ -21,6 +21,7 @@
 - [What is Phrasix?](#what-is-phrasix)
 - [How it works](#how-it-works)
 - [Output levels](#output-levels)
+- [Automatic agent layer](#automatic-agent-layer)
 - [Quick start](#quick-start)
 - [Examples](#examples)
 - [Project structure](#project-structure)
@@ -36,8 +37,9 @@ Phrasix is a local-first prompt compiler. It turns ordinary human language into 
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | A deterministic prompt compiler and transformation CLI                | A chatbot, autonomous coding agent, model host, or OpenCode replacement    |
 | A reusable Agent Skill for supported coding agents                    | Something that builds websites, edits repositories, or runs shell commands |
-| Markdown and JSON output with Quick, Standard, and Advanced levels    | A service that needs a database, Docker, cloud backend, or API key         |
-| Offline by default: no paid API, account, telemetry, or network calls | An executor of the generated prompt                                        |
+| An optional project-local prompt layer for OpenCode and Kilo Code     | A service that needs a database, Docker, cloud backend, or API key         |
+| Markdown and JSON output with Quick, Standard, and Advanced levels    | An executor of the generated prompt                                        |
+| Offline by default: no paid API, account, telemetry, or network calls | A replacement for Freebuff's missing prompt hook                           |
 
 ## How it works
 
@@ -63,6 +65,24 @@ The compiler never executes the task it describes. See [`docs/PROMPT_ENGINE.md`]
 | `quick`    | Short, simple, or well-specified requests | Goal, explicit items, a few optional suggestions   |
 | `standard` | Everyday requests                         | Role, context, deliverables, labeled assumptions   |
 | `advanced` | Complex or high-constraint work           | Edge cases, acceptance criteria, validation checks |
+
+## Automatic agent layer
+
+An optional project-local layer compiles eligible prompts before OpenCode or Kilo Code sees them. It is shared through `.phrasix/layer.json` and can be toggled on or off:
+
+```sh
+phrasix layer install
+phrasix layer on
+phrasix launch opencode "Build a portfolio website"
+phrasix launch kilo "Build a portfolio website"
+phrasix layer off
+```
+
+- OpenCode and Kilo Code plugins are verified to persist the compiled prompt when on and pass through when off.
+- Freebuff 0.2.39 has no verified prompt hook; the layer installs the portable skill for discovery, and `phrasix launch freebuff` explains the manual fallback.
+- The layer never executes the request and does not modify global agent configuration.
+
+See [`docs/LAYER.md`](docs/LAYER.md) for setup, skip rules, scope, future uses, scaling notes, and the side-by-side workflow.
 
 ## Quick start
 
@@ -95,6 +115,10 @@ phrasix domains
 phrasix config
 phrasix doctor
 phrasix serve
+phrasix layer status
+phrasix layer on
+phrasix launch opencode "Build a portfolio website"
+phrasix layer off
 ```
 
 Example Markdown output for `phrasix compile "Build a portfolio website"`:
@@ -142,12 +166,15 @@ Phrasix/
 │   ├── config/         # Local config load/save
 │   ├── core/           # Pipeline, analyzer, classifier, enricher, compiler, validator, schema, types
 │   ├── domains/        # 11 domain profiles + General fallback
+│   ├── layer/          # Shared project layer, launch specs, plugin installer
 │   ├── output/         # Markdown/JSON renderers and diagnostics formatter
 │   ├── web/            # Local-only HTTP server and browser UI
 │   └── identity.ts     # Provisional product name and version
 ├── integrations/
-│   └── agent-skills/
-│       └── phrasix/    # Portable Agent Skill (SKILL.md)
+│   ├── agent-skills/
+│   │   └── phrasix/    # Portable Agent Skill (SKILL.md)
+│   ├── kilo/           # Kilo Code chat.message plugin
+│   └── opencode/       # OpenCode V2 prompt hook plugin
 ├── docs/
 │   ├── assets/         # README banner and diagrams
 │   └── *.md            # Guides and reference documentation
@@ -162,10 +189,11 @@ Phrasix/
 | Getting started                      | Reference                              | Project                                        |
 | ------------------------------------ | -------------------------------------- | ---------------------------------------------- |
 | [Installation](docs/INSTALLATION.md) | [CLI reference](docs/CLI.md)           | [Agent integration](docs/AGENT_INTEGRATION.md) |
-| [Usage guide](docs/USAGE.md)         | [Domains](docs/DOMAINS.md)             | [Contributing](CONTRIBUTING.md)                |
-| [Linux](docs/LINUX.md)               | [Prompt engine](docs/PROMPT_ENGINE.md) | [Security](SECURITY.md)                        |
-| [Windows](docs/WINDOWS.md)           | [Local web UI](docs/WEB.md)            | [Roadmap](ROADMAP.md)                          |
-| [Android Termux](docs/TERMUX.md)     | [Integration blueprint](blueprint.md)  | [Release checklist](docs/RELEASE.md)           |
+| [Usage guide](docs/USAGE.md)         | [Domains](docs/DOMAINS.md)             | [Agent layer](docs/LAYER.md)                   |
+| [Linux](docs/LINUX.md)               | [Prompt engine](docs/PROMPT_ENGINE.md) | [Contributing](CONTRIBUTING.md)                |
+| [Windows](docs/WINDOWS.md)           | [Local web UI](docs/WEB.md)            | [Security](SECURITY.md)                        |
+| [Android Termux](docs/TERMUX.md)     | [Integration blueprint](blueprint.md)  | [Roadmap](ROADMAP.md)                          |
+|                                      |                                        | [Release checklist](docs/RELEASE.md)           |
 |                                      |                                        | [Changelog](CHANGELOG.md)                      |
 
 ## Status and verification
@@ -178,16 +206,17 @@ Implemented and verified in this repository:
 - 11 domain profiles plus a General Purpose fallback.
 - Quick, Standard, and Advanced output levels.
 - Markdown and JSON output.
-- CLI: `compile`, `domains`, `config`, `doctor`, `serve`, `--help`, `--version`.
+- CLI: `compile`, `domains`, `config`, `doctor`, `serve`, `layer`, `launch`, `--help`, `--version`.
 - File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
 - Local web UI (`phrasix serve`): loopback-only server, browser form, Markdown/JSON output, separate diagnostics, capped input, verified by automated tests, a manual Linux smoke test, and a headless Chromium 159 interaction pass on Linux (form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, loopback-only requests).
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`, and skill loading verified on Termux with OpenCode v2.6.7.
 - Kilo Code skill discovery verified with `kilo 7.8.40`, `kilocode 7.10.0`, and Windows CI (`@kilocode/cli@7.10.0`).
 - Freebuff 0.2.39 import/scan discovered and parsed the skill; full in-session invocation requires a logged-in account and is not verified.
-- Linux and Windows CI validation with Node.js 22 and 24 (93 tests on each, including 13 golden fixtures covering all 12 domains, identity sync tests, and web UI server tests).
+- Optional agent layer: shared `.phrasix/layer.json` toggle, `phrasix layer on|off|status|install`, and `phrasix launch`. OpenCode v2.5.1 and Kilo 7.8.40/7.10.0 plugins verified with the real installed plugin to persist the compiled prompt when on and pass through when off (using an unavailable model; no model response was generated). Freebuff has no verified prompt hook.
+- Linux and Windows CI validation with Node.js 22 and 24 (119 tests on each, including 13 golden fixtures covering all 12 domains, identity sync tests, layer tests, and web UI server tests).
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
-- Physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), and local web server HTTP checks pass when cloned into `$HOME` (shared storage does not support symlinks).
+- Physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), and local web server HTTP checks pass when cloned into `$HOME` (shared storage does not support symlinks). The user confirmed the local web UI works visually in the Android browser on their physical device.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked there by a Vitest/rolldown native-binding issue for `android x64`.
 - Packed tarball (`npm pack`) install, CLI smoke test, and library import verified locally and in Linux CI.
 - Release preparation: identity/version sync tests, release-workflow tag/version guard, and release checklist (`docs/RELEASE.md`).
@@ -196,7 +225,7 @@ Implemented and verified in this repository:
 Not yet verified:
 
 - macOS runtime validation.
-- Web UI browser interaction testing in an Android browser on Termux.
+- Full model execution with the OpenCode/Kilo layer plugins (hook and persisted prompt verified with an unavailable model).
 - Freebuff end-to-end skill invocation (login required).
 - npm publication and public GitHub release.
 - Permanent brand, npm package, and CLI name.

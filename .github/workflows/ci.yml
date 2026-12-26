@@ -35,7 +35,13 @@ jobs:
           ./node_modules/.bin/phrasix --version
           ./node_modules/.bin/phrasix compile 'Build a portfolio website' --level quick > prompt.md
           grep -q '# Compiled Prompt' prompt.md
+          ./node_modules/.bin/phrasix layer status
+          ./node_modules/.bin/phrasix layer install
+          test -f .opencode/plugins/phrasix-layer.ts
+          test -f .kilo/plugin/phrasix-layer.ts
+          test -f .agents/skills/phrasix/SKILL.md
           node --input-type=module -e "import { compileRequest, runPipeline } from 'phrasix'; const prompt = compileRequest({ input: 'Build a portfolio website' }); if (prompt.domain !== 'web' || !runPipeline({ input: 'Build a portfolio website' }).diagnostics) process.exit(1);"
+          node --input-type=module -e "import { applyLayer } from 'phrasix/layer'; if (typeof applyLayer !== 'function') process.exit(1);"
       - name: Verify PowerShell stdin piping
         if: runner.os == 'Windows'
         shell: pwsh

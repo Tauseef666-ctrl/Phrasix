@@ -1,6 +1,6 @@
 # Android Termux
 
-Status: **validated on a physical Android Termux device for the CLI, dev tooling/tests, and local web server API; Android browser UI testing is still pending.** Verified on Android 16 (`arm64-v8a`, kernel `6.6.118-android15`), Termux `nodejs-lts` 24.24.0-1 (Node.js `v24.24.0`), npm `12.2.3`, and git `2.98.0`.
+Status: **validated on a physical Android Termux device for the CLI, dev tooling/tests, and local web server API; the user confirmed the local web UI works visually in the Android browser on their device.** Verified on Android 16 (`arm64-v8a`, kernel `6.6.118-android15`), Termux `nodejs-lts` 24.24.0-1 (Node.js `v24.24.0`), npm `12.2.3`, and git `2.98.0`.
 
 ## Important: clone into Termux home, not shared storage
 
@@ -56,7 +56,7 @@ Environment: Android 16, `arm64-v8a` / `aarch64`, Termux `nodejs-lts` 24.24.0-1,
 - Dev tooling: `npm run typecheck`, `npm run lint`, and `npm run format:check` all passed.
 - `npm test` passed on the physical device: 5 test files, 79 tests (`vitest run`, v5.1.2; test count at validation time — the suite has since grown). `@rolldown/binding-android-arm64` resolved, unlike the `android x64` Termux rootfs below.
 - OpenCode v2.6.7 on Termux loaded the project skill via `opencode.json` (`"skills": ["./integrations/agent-skills"]`). The `skill` tool with ID `phrasix` returned the skill instructions from `integrations/agent-skills/phrasix/SKILL.md` without executing the described task.
-- Not tested: physical Android browser interaction with the local web UI (form controls, Copy button, diagnostics display, JSON toggle).
+- User-confirmed: the local web UI opens and works visually in the Android browser on the physical device (visual check; not an automated interaction run).
 
 ## Validation results (Termux rootfs)
 
@@ -86,7 +86,7 @@ The web UI uses Node's built-in `http` module, so it adds no native dependencies
 node dist/cli/index.js serve
 ```
 
-Open `http://127.0.0.1:3210` in the Android browser. The page and `/api/compile` were verified with HTTP requests on the physical device, but browser interaction has not been validated yet; this is part of the checklist below.
+Open `http://127.0.0.1:3210` in the Android browser. The page and `/api/compile` were verified with HTTP requests on the physical device, and the user confirmed the UI works visually in the Android browser on their device; see the checklist below.
 
 ## Validation checklist
 
@@ -97,6 +97,6 @@ Open `http://127.0.0.1:3210` in the Android browser. The page and `/api/compile`
 - [x] `npm test` passes on physical Android arm64 (79 tests at validation time); still blocked in the `android x64` rootfs by the Vitest/rolldown native binding
 - [x] Config path resolves under Termux home directory
 - [x] Local web server serves the page and compiles via `/api/compile` on physical Termux (HTTP requests)
-- [ ] Local web UI opens and compiles in a physical Termux browser
+- [x] Local web UI opens and works visually in the Android browser on the physical device (user-confirmed visual check)
 - [x] OpenCode skill loading tested on Termux (OpenCode v2.6.7, skill ID `phrasix`)
 - [x] Physical Android device/kernel tested (Android 16, arm64-v8a)

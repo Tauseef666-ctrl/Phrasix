@@ -1,14 +1,28 @@
 # Agent Integration
 
-Phrasix ships **one portable Agent Skill** rather than separate copies per agent.
+Phrasix ships **one portable Agent Skill** plus optional **project-local prompt-layer plugins** for agents that expose a prompt hook.
 
-Location:
-
-```text
-integrations/agent-skills/phrasix/SKILL.md
-```
+- Portable skill: `integrations/agent-skills/phrasix/SKILL.md`
+- OpenCode plugin: `integrations/opencode/phrasix-layer.ts`
+- Kilo Code plugin: `integrations/kilo/phrasix-layer.ts`
+- Layer workflow, scope, and scaling notes: [`LAYER.md`](LAYER.md)
 
 The skill explains when to compile a prompt, how to preserve intent, how to classify domains, how to separate facts from assumptions/suggestions, when clarification is justified, and how to return the compiled prompt without executing the described task.
+
+## Automatic prompt layer
+
+The optional layer rewrites eligible user prompts into compiled prompts before the agent sees them. It is shared per project through `.phrasix/layer.json` and can be toggled on or off:
+
+```sh
+phrasix layer install
+phrasix layer on
+phrasix layer status
+phrasix layer off
+```
+
+`layer install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. The project must be able to resolve `phrasix/layer` (for example, `npm link phrasix` in the project after `npm link` in the Phrasix checkout). It does not modify global agent configuration.
+
+See [`LAYER.md`](LAYER.md) for setup, skip rules, verification details, and the side-by-side workflow.
 
 ## OpenCode — VERIFIED
 
@@ -25,7 +39,7 @@ This repository includes `opencode.json`:
 
 OpenCode discovers the skill as ID `phrasix` from `integrations/agent-skills/phrasix/SKILL.md`. The skill was loaded successfully via the `skill` tool with ID `phrasix`. An actual invocation test compiled a portfolio-website request into a structured prompt only, without creating or modifying files. This was verified on Linux; Windows skill loading is covered by Kilo Code in CI, not OpenCode directly.
 
-To use it in another project, either:
+To use the skill in another project, either:
 
 - Add the skill source to that project's `opencode.json` `skills` array.
 - Copy or symlink `integrations/agent-skills/phrasix` into a discovered location such as `.opencode/skills/phrasix`, `~/.agents/skills/phrasix`, or `~/.config/opencode/skills/phrasix`.
@@ -38,9 +52,29 @@ Compile this with Phrasix: "Build a portfolio website with a contact form using 
 
 Expected behavior: return the compiled prompt only; do not create project files or execute the described task.
 
+### OpenCode automatic layer — VERIFIED
+
+The OpenCode V2 server plugin uses the `prompt` session hook:
+
+```ts
+await ctx.session.hook('prompt', async (event) => {
+  const result = await applyLayer(event.prompt.text, ctx.location.directory);
+  if (result.action === 'compiled') {
+    event.prompt.text = result.text;
+  }
+});
+```
+
+Verified with OpenCode **v2.5.1** in an isolated project using the real installed plugin:
+
+- `phrasix layer install` copied `.opencode/plugins/phrasix-layer.ts`; `phrasix layer on` enabled the shared config.
+- `opencode run --standalone --model no/such "Build a portfolio website"` persisted the compiled Markdown prompt in the session export.
+- `phrasix layer off` followed by the same command persisted the original request unchanged.
+- No model response was generated because the test used an unavailable model. The hook and persisted prompt were verified; full model execution was not.
+
 ## Standalone fallback
 
-If an agent cannot load the skill, run the CLI and paste the output:
+If an agent cannot load the skill or plugin, run the CLI and paste the output:
 
 ```sh
 phrasix compile "<request>" --level standard --format markdown
@@ -55,6 +89,29 @@ Verified with `kilo 7.8.40`, `kilocode 7.10.0` (`@kilocode/cli` 7.10.0), and Win
 - Project-level entries can be reported with `trusted: false` in clean temporary repos. Kilo's trust flag gates embedded shell commands (`!` syntax), not skill loading; the Phrasix `SKILL.md` contains no embedded shell commands.
 - To use the skill in a Kilo Code project, copy `integrations/agent-skills/phrasix` to `.kilo/skills/phrasix` or keep a legacy `opencode.json` `skills` path as this repository does.
 
+### Kilo Code automatic layer — VERIFIED
+
+The Kilo plugin uses the `chat.message` hook and rewrites the first non-synthetic text part:
+
+```ts
+"chat.message": async (_input, output) => {
+  const part = output.parts.find((item) => item.type === "text" && !item.synthetic);
+  if (!part || part.type !== "text") return;
+  const result = await applyLayer(part.text, directory);
+  if (result.action === "compiled") {
+    part.text = result.text;
+  }
+};
+```
+
+Verified with `kilo` **7.8.40** and `kilocode` **7.10.0** in an isolated project using the real installed plugin:
+
+- `phrasix layer install` copied `.kilo/plugin/phrasix-layer.ts`; `phrasix layer on` enabled the shared config.
+- `kilo run --model no/such -- "Build a portfolio website"` and the same `kilocode run` command persisted the compiled Markdown prompt in the session export.
+- `phrasix layer off` followed by the same command persisted the original request unchanged.
+- `KILO_DISABLE_MODELS_FETCH=1` was used to avoid a network models fetch during the test.
+- No model response was generated because the test used an unavailable model. The hook and persisted prompt were verified; full model execution was not.
+
 ## Freebuff — PARTIALLY VERIFIED
 
 Verified with the real `freebuff 0.2.39` binary.
@@ -62,6 +119,8 @@ Verified with the real `freebuff 0.2.39` binary.
 - The `/import` setup scanner parsed a directory copy of the skill at `~/.claude/skills/phrasix` and listed it as `1. phrasix · Skill · Your account`.
 - Loader inspection in the binary confirms it scans project `.claude/skills` and `.agents/skills` plus home skill paths.
 - Symlinked skill files were listed as `Unavailable` ("This file is unreadable, linked, too large, or has an unsupported format."); use a real copy of the skill directory rather than a symlink.
+- `phrasix layer install` copies the skill to `.agents/skills/phrasix/SKILL.md` as a real file.
+- Freebuff 0.2.39 has no verified prompt hook or initial-prompt flag, so the automatic layer cannot intercept Freebuff prompts. `phrasix launch freebuff` exits with a clear explanation.
 - Full in-session skill invocation was not tested because Freebuff requires a logged-in account. Do not claim end-to-end Freebuff invocation compatibility yet.
 
 ## Other agents

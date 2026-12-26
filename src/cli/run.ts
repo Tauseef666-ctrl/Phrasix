@@ -3,9 +3,11 @@ import { registerCompileCommand } from './commands/compile.js';
 import { registerConfigCommand } from './commands/config.js';
 import { registerDoctorCommand } from './commands/doctor.js';
 import { registerDomainsCommand } from './commands/domains.js';
+import { registerLaunchCommand } from './commands/launch.js';
+import { registerLayerCommand } from './commands/layer.js';
 import { registerServeCommand } from './commands/serve.js';
 import { EXIT_CODES } from './exit-codes.js';
-import { UserError } from '../core/errors.js';
+import { ProcessExitError, UserError } from '../core/errors.js';
 import { CLI_NAME, PRODUCT_NAME, TAGLINE, VERSION } from '../identity.js';
 
 function writeErr(message: string): void {
@@ -26,6 +28,8 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
   registerConfigCommand(program);
   registerDoctorCommand(program);
   registerServeCommand(program);
+  registerLayerCommand(program);
+  registerLaunchCommand(program);
 
   try {
     await program.parseAsync(argv);
@@ -36,6 +40,9 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
     }
     if (error instanceof Error && error.name === 'AbortError') {
       return EXIT_CODES.SIGINT;
+    }
+    if (error instanceof ProcessExitError) {
+      return error.exitCode;
     }
     if (error instanceof UserError) {
       writeErr(`Error: ${error.message}`);

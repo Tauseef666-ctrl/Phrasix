@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ### Added
 
+- Optional project-local agent layer: shared `.phrasix/layer.json` config, `phrasix layer on|off|status|install [--force]`, and `phrasix launch <agent> <request>`.
+- OpenCode V2 plugin (`integrations/opencode/phrasix-layer.ts`) using the `prompt` session hook, verified with OpenCode v2.5.1 to persist the compiled prompt when on and pass through when off.
+- Kilo Code plugin (`integrations/kilo/phrasix-layer.ts`) using the `chat.message` hook, verified with `kilo` 7.8.40 and `kilocode` 7.10.0 to persist the compiled prompt when on and pass through when off.
+- Portable skill installation to `.agents/skills/phrasix/SKILL.md` for Freebuff/Kilo discovery; Freebuff has no verified prompt hook, so automatic interception is not claimed.
+- Layer tests covering config read/write, parent-directory lookup, skip rules, compilation, launch specs, plugin installation, and CLI behavior.
 - Golden fixtures for the remaining 8 domains (software, frontend, application, design, motion, 3d, video, general), bringing coverage to all 12 domains.
 - Domain registry invariant tests for profile completeness, clarification/assumption rules, and explicit domain overrides.
 - Linux CI tarball smoke test: pack, install into a temporary project, run the CLI, and import library exports.
@@ -18,8 +23,11 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ### Documentation
 
-- Recorded a Linux headless Chromium 159 browser interaction pass for the local web UI: form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, and loopback-only requests; physical Android browser interaction remains pending.
-- Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs; Android browser interaction remains pending.
+- Added `docs/LAYER.md` covering the automatic layer workflow, skip rules, verification status, scope, future uses, scaling limits, and side-by-side agent workflow.
+- Updated `docs/AGENT_INTEGRATION.md`, `docs/CLI.md`, `docs/USAGE.md`, `README.md`, and `ROADMAP.md` for the layer commands, plugins, and launch workflow.
+- Recorded the user-confirmed visual check of the local web UI in the Android browser on their physical Termux device.
+- Recorded a Linux headless Chromium 159 browser interaction pass for the local web UI: form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, and loopback-only requests.
+- Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs.
 
 ## [0.1.0] — 2026-12-25
 
