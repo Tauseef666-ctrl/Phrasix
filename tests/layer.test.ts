@@ -21,7 +21,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliSource = path.join(root, 'src/cli/index.ts');
-const tsxLoader = fileURLToPath(import.meta.resolve('tsx'));
+const tsxLoader = import.meta.resolve('tsx');
 
 let workDir = '';
 let configDir = '';

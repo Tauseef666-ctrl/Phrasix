@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { Command } from 'commander';
 import { readLayerState, writeLayerConfig } from '../../layer/layer.js';
 import { canResolvePhrasixLayer, installLayerFiles } from '../../layer/install.js';
@@ -37,7 +38,8 @@ export function registerLayerCommand(program: Command): void {
           ...(options.force ? { force: true } : {}),
         });
         for (const file of installed) {
-          await writeStdout(`Installed ${file.target}\n`);
+          const display = path.relative(process.cwd(), file.target).split(path.sep).join('/');
+          await writeStdout(`Installed ${display}\n`);
         }
         if (!canResolvePhrasixLayer(process.cwd())) {
           process.stderr.write(
