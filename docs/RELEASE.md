@@ -10,7 +10,7 @@ Status: **not yet published**. This document is the checklist for the first publ
 - [x] Complete Android browser interaction testing for `phrasix serve` on the physical Termux device. The user confirmed the local web UI works visually in the Android browser on their physical device.
 - [ ] Complete Freebuff end-to-end skill invocation with a logged-in account (discovery is verified; in-session invocation is not).
 - [ ] Run the OpenCode and Kilo layer plugins with a real model provider. Hook execution and persisted compiled prompts were verified with an unavailable model; no model response was generated.
-- [ ] Verify planner enhancement quality with a real model provider. Enhancement parsing, fallback, confirmation, and stub invocation are covered by tests; `run --format json` events were checked against a local mock provider, not a real model.
+- [ ] Verify Kilo planner enhancement with a real model provider and run the layer plugins with a real model. OpenCode planner enhancement was verified end-to-end with `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment; Kilo real-model planning and real-model plugin sessions remain unverified.
 
 ## Pre-release verification
 

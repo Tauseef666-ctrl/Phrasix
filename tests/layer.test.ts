@@ -121,6 +121,14 @@ describe('layer config', () => {
     expect(off.config.level).toBe('quick');
   });
 
+  it('accepts simple as an alias for the quick level', async () => {
+    const file = path.join(workDir, '.phrasix', 'layer.json');
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify({ mode: 'ask', level: 'simple' }));
+    const state = await readLayerState(workDir);
+    expect(state.config.level).toBe('quick');
+  });
+
   it('writes and toggles the shared project config', async () => {
     const enabled = await writeLayerConfig(workDir, { enabled: true, level: 'quick' });
     expect(enabled.exists).toBe(true);
@@ -610,6 +618,33 @@ describe('layer CLI', () => {
     const off = runCli(['layer', 'off']);
     expect(off.status).toBe(0);
     expect(runCli(['layer', 'status']).stdout).toContain('Phrasix layer: off');
+  });
+
+  it('sets the layer level with simple, standard, and advanced choices', () => {
+    expect(runCli(['layer', 'ask']).status).toBe(0);
+    expect(runCli(['layer', 'enhance', 'on']).status).toBe(0);
+
+    const simple = runCli(['layer', 'level', 'simple']);
+    expect(simple.status).toBe(0);
+    expect(simple.stdout).toContain('simple (quick)');
+    expect(JSON.parse(readFileSync(path.join(workDir, '.phrasix', 'layer.json'), 'utf8'))).toEqual({
+      mode: 'ask',
+      level: 'quick',
+      enhance: { ...DEFAULT_ENHANCE_CONFIG, enabled: true },
+    });
+    expect(runCli(['layer', 'status']).stdout).toContain('level=quick');
+
+    const standard = runCli(['layer', 'level', 'standard']);
+    expect(standard.status).toBe(0);
+    expect(runCli(['layer', 'status']).stdout).toContain('level=standard');
+
+    const advanced = runCli(['layer', 'level', 'advanced']);
+    expect(advanced.status).toBe(0);
+    expect(runCli(['layer', 'status']).stdout).toContain('level=advanced');
+
+    const invalid = runCli(['layer', 'level', 'expert']);
+    expect(invalid.status).toBe(2);
+    expect(invalid.stderr).toContain('Usage: phrasix layer');
   });
 
   it('installs integrations and warns when phrasix is not resolvable', () => {

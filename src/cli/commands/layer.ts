@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type { Command } from 'commander';
 import { readLayerState, writeLayerConfig } from '../../layer/layer.js';
+import type { Level } from '../../core/schema.js';
 import { canResolvePhrasixLayer, installLayerFiles } from '../../layer/install.js';
 import { InputError } from '../../core/errors.js';
 import { writeStdout } from '../io.js';
@@ -9,16 +10,27 @@ interface LayerCommandOptions {
   force?: boolean;
 }
 
-const USAGE = 'Usage: phrasix layer on|off|ask|status|install|enhance <on|off> [--force]';
+const USAGE =
+  'Usage: phrasix layer on|off|ask|level <simple|standard|advanced>|status|install|enhance <on|off> [--force]';
+
+const LAYER_LEVEL_ALIASES: Record<string, Level> = {
+  simple: 'quick',
+  quick: 'quick',
+  standard: 'standard',
+  advanced: 'advanced',
+};
 
 export function registerLayerCommand(program: Command): void {
   program
     .command('layer')
     .description(
-      'Control the shared project prompt layer: on, off, ask, status, enhance, or install',
+      'Control the shared project prompt layer: on, off, ask, level, status, enhance, or install',
     )
-    .argument('[action]', 'on, off, ask, status, install, or enhance', 'status')
-    .argument('[value]', 'on or off when action is enhance')
+    .argument('[action]', 'on, off, ask, level, status, install, or enhance', 'status')
+    .argument(
+      '[value]',
+      'on/off when action is enhance; simple/standard/advanced when action is level',
+    )
     .option('--force', 'Overwrite existing layer integration files')
     .action(async (action: string, value: string | undefined, options: LayerCommandOptions) => {
       const normalized = action.trim().toLowerCase();
@@ -46,6 +58,17 @@ export function registerLayerCommand(program: Command): void {
         await writeStdout(
           `Phrasix enhancement ${enabledValue === 'on' ? 'enabled' : 'disabled'} in ${state.file}\n`,
         );
+        return;
+      }
+      if (normalized === 'level') {
+        const requested = value?.trim().toLowerCase();
+        const level = requested ? LAYER_LEVEL_ALIASES[requested] : undefined;
+        if (!level) {
+          throw new InputError(USAGE);
+        }
+        const state = await writeLayerConfig(process.cwd(), { level });
+        const label = requested === 'simple' ? 'simple (quick)' : level;
+        await writeStdout(`Phrasix layer level set to ${label} in ${state.file}\n`);
         return;
       }
       if (normalized === 'status') {

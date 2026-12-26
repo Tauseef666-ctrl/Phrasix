@@ -101,6 +101,7 @@ For OpenCode and Kilo Code, an optional project-local layer prepares eligible pr
 ```sh
 phrasix layer install
 phrasix layer ask
+phrasix layer level simple   # simple (quick), standard, or advanced
 phrasix layer enhance on
 phrasix launch opencode "Build a portfolio website"
 phrasix layer on      # optional: apply automatically in-session

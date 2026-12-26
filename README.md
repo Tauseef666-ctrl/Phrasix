@@ -73,6 +73,7 @@ An optional project-local layer prepares prompts before OpenCode or Kilo Code se
 ```sh
 phrasix layer install
 phrasix layer ask
+phrasix layer level standard
 phrasix layer enhance on
 phrasix launch opencode "Build a portfolio website"
 phrasix launch kilo "Build a portfolio website" --enhance
@@ -82,6 +83,7 @@ phrasix layer off
 
 - `ask` shows a preview in `phrasix launch` and asks whether to use the enhanced prompt, deterministic prompt, original request, or cancel. In-session plugins pass through in `ask` mode.
 - `on` applies eligible prompts automatically; `off` disables the layer. Missing config defaults to `off`.
+- `layer level simple|standard|advanced` picks the layer prompt level (`simple` is stored as `quick`).
 - The optional planner stage runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure, with a recursion guard.
 - OpenCode and Kilo Code plugins are verified to persist the compiled prompt when on and pass through when off (using an unavailable model; full model execution is not verified).
 - Freebuff 0.2.39 has no verified prompt hook; the layer installs the portable skill for discovery, and `phrasix launch freebuff` explains the manual fallback.
@@ -122,6 +124,7 @@ phrasix doctor
 phrasix serve
 phrasix layer status
 phrasix layer ask
+phrasix layer level simple
 phrasix layer enhance on
 phrasix launch opencode "Build a portfolio website"
 phrasix layer on

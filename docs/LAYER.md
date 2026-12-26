@@ -1,6 +1,6 @@
 # Automatic Agent Layer
 
-Status: **implemented** for OpenCode and Kilo Code; Freebuff has no verified prompt hook. The deterministic layer and confirmation flow are verified with unit/CLI tests and stub executables. OpenCode/Kilo hook behavior was verified with the real installed plugins using an unavailable model. Full model execution and real-model planner enhancement are not yet verified.
+Status: **implemented** for OpenCode and Kilo Code; Freebuff has no verified prompt hook. The deterministic layer and confirmation flow are verified with unit/CLI tests and stub executables. OpenCode/Kilo hook behavior was verified with the real installed plugins using an unavailable model. Planner enhancement was verified with the real OpenCode CLI and `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment. Real-model execution with the layer plugins and Kilo planner quality are not yet verified.
 
 The optional layer turns ordinary requests into compiled prompts before they reach a coding agent. It is opt-in per project, off by default, and shared by every agent that uses the same project folder. An optional planner stage can define a more detailed prompt before launch, with explicit confirmation in `ask` mode.
 
@@ -61,7 +61,7 @@ The toggle lives in `.phrasix/layer.json` at the project root. The CLI searches 
 ```
 
 - `mode` — `off` (default when no file exists), `ask`, or `on`.
-- `level` — `quick`, `standard`, or `advanced`; defaults to `standard`.
+- `level` — `simple` (alias for `quick`), `standard`, or `advanced`; defaults to `standard`.
 - `domain` — optional domain ID override; omit for automatic classification.
 - `enhance.enabled` — run the optional planner stage; defaults to `false`.
 - `enhance.agent` — planner CLI: `opencode` or `kilo`; defaults to `opencode`.
@@ -83,6 +83,9 @@ Commands:
 phrasix layer on
 phrasix layer off
 phrasix layer ask
+phrasix layer level simple
+phrasix layer level standard
+phrasix layer level advanced
 phrasix layer enhance on
 phrasix layer enhance off
 phrasix layer status
@@ -90,7 +93,7 @@ phrasix layer install
 phrasix layer install --force
 ```
 
-`layer on|off|ask` preserve `level`, `domain`, and enhancement settings. `layer enhance on|off` preserves the mode. Edit `.phrasix/layer.json` directly to change `level`, `domain`, planner agent, timeout, or character limit.
+`layer on|off|ask` preserve `level`, `domain`, and enhancement settings. `layer level <simple|standard|advanced>` sets the prompt level (`simple` is stored as `quick`, and `quick` is also accepted) and preserves all other settings. `layer enhance on|off` preserves the mode. Edit `.phrasix/layer.json` directly to change `domain`, planner agent, timeout, or character limit.
 
 ## Optional prompt enhancement
 
@@ -107,7 +110,7 @@ When enabled:
 5. Accepted output is prefixed with `<!-- phrasix:enhanced -->` so the layer recognises it as already prepared and skips recompilation.
 6. Any failure (missing CLI, timeout, nonzero exit, planner error event, empty or oversized output) falls back to the deterministic compiled prompt.
 
-The planner child process receives `PHRASIX_LAYER_DISABLE=1` to prevent recursive layer/planner application; Kilo also receives `KILO_DISABLE_MODELS_FETCH=1`. Planning uses whatever model/provider the planner CLI is configured with; Phrasix does not call a model API itself. Planner output is previewed in `ask` mode before use. Automated tests use an injected runner and stub executables. The planner invocation was also checked with the real installed OpenCode **v2.5.1** and Kilo **7.8.40** binaries in isolated temporary homes against a local mock OpenAI-compatible server; both returned an accepted enhanced prompt. No real model provider was called, so real-model planner quality is not yet evaluated.
+The planner child process receives `PHRASIX_LAYER_DISABLE=1` to prevent recursive layer/planner application; Kilo also receives `KILO_DISABLE_MODELS_FETCH=1`. Planning uses whatever model/provider the planner CLI is configured with; Phrasix does not call a model API itself. Planner output is previewed in `ask` mode before use. Automated tests use an injected runner and stub executables. The planner invocation was also checked with the real installed OpenCode **v2.5.1** and Kilo **7.8.40** binaries in isolated temporary homes against a local mock OpenAI-compatible server; both returned an accepted enhanced prompt. A real-model end-to-end `phrasix launch opencode --enhance` run in an isolated temporary environment using the OpenCode CLI with `opencode/deepseek-v4.1-flash-free` produced a previewed, confirmed enhanced prompt that preserved the requested stack and labeled assumptions. Kilo planner quality with a real model is not yet evaluated.
 
 ## Skip rules
 

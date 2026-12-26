@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Kilo Code plugin (`integrations/kilo/phrasix-layer.ts`) using the `chat.message` hook, verified with `kilo` 7.8.40 and `kilocode` 7.10.0 to persist the compiled prompt when on and pass through when off.
 - Portable skill installation to `.agents/skills/phrasix/SKILL.md` for Freebuff/Kilo discovery; Freebuff has no verified prompt hook, so automatic interception is not claimed.
 - Layer `off` / `ask` / `on` modes with `phrasix layer ask`, `phrasix layer enhance on|off`, and legacy `{ enabled }` config compatibility.
+- `phrasix layer level simple|standard|advanced` to choose the layer prompt level (`simple` is an alias for `quick`) while preserving mode, domain, and enhancement settings.
 - Explicit confirmation in `phrasix launch`: full prompt preview with enhanced / deterministic / original / cancel choices, `--enhance` for planner use, and `--yes` for non-interactive scripts.
 - Optional prompt-architect enhancement stage (`src/layer/enhance.ts`): runs the configured OpenCode or Kilo CLI in plan mode with JSON-lines output parsing, bounded output, timeout, enhanced marker, recursion guard, and deterministic fallback; `ask` in-session hooks pass through unchanged.
 - Layer tests covering config read/write, legacy configs, parent-directory lookup, skip rules, modes, compilation, enhancement runner/fallback/parsing, launch confirmation paths, launch specs, plugin installation, and CLI behavior.

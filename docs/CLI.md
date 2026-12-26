@@ -103,6 +103,9 @@ phrasix layer status
 phrasix layer on
 phrasix layer off
 phrasix layer ask
+phrasix layer level simple
+phrasix layer level standard
+phrasix layer level advanced
 phrasix layer enhance on
 phrasix layer enhance off
 phrasix layer install
@@ -110,10 +113,11 @@ phrasix layer install --force
 ```
 
 - `on` / `off` / `ask` set `mode` and preserve `level`, `domain`, and enhancement settings. Default when no file exists is `off`.
+- `level <simple|standard|advanced>` sets the prompt level and preserves all other settings. `simple` is an alias for `quick` (stored as `"level": "quick"`).
 - `enhance on|off` toggles the optional planner stage and preserves the current mode.
 - `status` prints the current mode, level, enhancement settings, and config file path.
 - `install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. It refuses to overwrite existing files unless `--force` is passed, and warns if `phrasix/layer` is not resolvable from the project.
-- `level`, `domain`, and `enhance.agent` / `agentMode` / `timeoutMs` / `maxChars` can be set by editing `.phrasix/layer.json` directly.
+- `domain` and `enhance.agent` / `agentMode` / `timeoutMs` / `maxChars` can be set by editing `.phrasix/layer.json` directly.
 - Legacy `{"enabled": true|false}` configs are read as `on`/`off`.
 
 See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, and verification details.

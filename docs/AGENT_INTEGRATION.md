@@ -18,6 +18,9 @@ phrasix layer install
 phrasix layer ask
 phrasix launch opencode "Build a portfolio website"
 phrasix layer status
+phrasix layer level simple
+phrasix layer level standard
+phrasix layer level advanced
 phrasix layer enhance on
 phrasix layer on
 phrasix layer off
@@ -31,7 +34,7 @@ Modes:
 
 `layer install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. The project must be able to resolve `phrasix/layer` (for example, `npm link phrasix` in the project after `npm link` in the Phrasix checkout). It does not modify global agent configuration.
 
-The optional planner enhancement (`layer enhance on` or `launch --enhance`) runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure. Real-model planner quality is not yet verified; tests use injected/stub runners.
+The layer level is set per project with `layer level simple|standard|advanced` (`simple` is stored as `quick`). The optional planner enhancement (`layer enhance on` or `launch --enhance`) runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure. The OpenCode planner path was verified end-to-end with a real free model in an isolated temporary environment; Kilo real-model planner quality and plugin runs with a real model are not yet verified.
 
 See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, verification details, and the side-by-side workflow.
 

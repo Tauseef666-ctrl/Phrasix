@@ -40,11 +40,17 @@ export const DEFAULT_ENHANCE_CONFIG: EnhanceConfig = {
   maxChars: 12_000,
 };
 
+const LayerLevelSchema = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim().toLowerCase() === 'simple' ? 'quick' : value,
+  LevelSchema,
+);
+
 const RawLayerConfigSchema = z
   .object({
     mode: LayerModeSchema.optional(),
     enabled: z.boolean().optional(),
-    level: LevelSchema.default('standard'),
+    level: LayerLevelSchema.default('standard'),
     domain: DomainIdSchema.optional(),
     enhance: EnhanceConfigSchema.optional(),
   })
@@ -53,7 +59,7 @@ const RawLayerConfigSchema = z
 export const LayerConfigSchema = z
   .object({
     mode: LayerModeSchema,
-    level: LevelSchema,
+    level: LayerLevelSchema,
     domain: DomainIdSchema.optional(),
     enhance: EnhanceConfigSchema,
   })
