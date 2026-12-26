@@ -84,4 +84,4 @@ The same local server is intended to work in Termux:
 phrasix serve
 ```
 
-Then open `http://127.0.0.1:3210` in the Android browser. This has not yet been validated on a physical Android device; use the checklist in [`TERMUX.md`](TERMUX.md).
+Then open `http://127.0.0.1:3210` in the Android browser. The server's page and `/api/compile` were verified in a Termux rootfs with Node `fetch`, but not yet in an Android browser on a physical device; use the checklist in [`TERMUX.md`](TERMUX.md).
