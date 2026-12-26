@@ -23,7 +23,7 @@ This repository includes `opencode.json`:
 }
 ```
 
-OpenCode discovers the skill as ID `phrasix` from `integrations/agent-skills/phrasix/SKILL.md`. The skill was loaded successfully via the `skill` tool with ID `phrasix`. An actual invocation test compiled a portfolio-website request into a structured prompt only, without creating or modifying files.
+OpenCode discovers the skill as ID `phrasix` from `integrations/agent-skills/phrasix/SKILL.md`. The skill was loaded successfully via the `skill` tool with ID `phrasix`. An actual invocation test compiled a portfolio-website request into a structured prompt only, without creating or modifying files. This was verified on Linux; Windows skill loading is covered by Kilo Code in CI, not OpenCode directly.
 
 To use it in another project, either:
 
@@ -46,9 +46,23 @@ If an agent cannot load the skill, run the CLI and paste the output:
 phrasix compile "<request>" --level standard --format markdown
 ```
 
-## Freebuff and Kilo Code — UNVERIFIED
+## Kilo Code — VERIFIED
 
-Compatibility targets only. Their current skill-loading behavior has not been tested in this repository. Do not assume compatibility until validated against a documented version. If a tool cannot load the portable skill, the standalone CLI workflow still works.
+Verified with `kilo 7.8.40`, `kilocode 7.10.0` (`@kilocode/cli` 7.10.0), and Windows CI using `@kilocode/cli@7.10.0`.
+
+- In this repository, `kilo debug skill` and `kilocode debug skill` list `phrasix` from `integrations/agent-skills/phrasix/SKILL.md`, using the existing legacy `opencode.json` `skills` path. Windows CI also listed the skill from the Windows repository path.
+- Isolated test repositories confirmed discovery from `.kilo/skills/phrasix/SKILL.md`, `.agents/skills/phrasix/SKILL.md`, and `.claude/skills/phrasix/SKILL.md`. When multiple copies existed, `.kilo/skills` took precedence.
+- Project-level entries can be reported with `trusted: false` in clean temporary repos. Kilo's trust flag gates embedded shell commands (`!` syntax), not skill loading; the Phrasix `SKILL.md` contains no embedded shell commands.
+- To use the skill in a Kilo Code project, copy `integrations/agent-skills/phrasix` to `.kilo/skills/phrasix` or keep a legacy `opencode.json` `skills` path as this repository does.
+
+## Freebuff — PARTIALLY VERIFIED
+
+Verified with the real `freebuff 0.2.39` binary.
+
+- The `/import` setup scanner parsed a directory copy of the skill at `~/.claude/skills/phrasix` and listed it as `1. phrasix · Skill · Your account`.
+- Loader inspection in the binary confirms it scans project `.claude/skills` and `.agents/skills` plus home skill paths.
+- Symlinked skill files were listed as `Unavailable` ("This file is unreadable, linked, too large, or has an unsupported format."); use a real copy of the skill directory rather than a symlink.
+- Full in-session skill invocation was not tested because Freebuff requires a logged-in account. Do not claim end-to-end Freebuff invocation compatibility yet.
 
 ## Other agents
 

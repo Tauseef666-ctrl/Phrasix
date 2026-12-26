@@ -23,5 +23,8 @@ All notable changes are documented here. The format follows Keep a Changelog and
 ### Notes
 
 - Package/CLI/brand names are provisional.
-- Termux, Windows, macOS, Freebuff, and Kilo Code validation pending.
+- Linux and Windows CI verified, including Windows PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
+- Kilo Code skill discovery verified with `kilo 7.8.40` and `kilocode 7.10.0`; Freebuff 0.2.39 import/scan discovered the skill, but in-session invocation requires login and was not tested.
+- Termux rootfs built-CLI validation completed; `npm test` is blocked by a Vitest/rolldown native-binding issue, and physical Android devices are untested.
+- macOS validation pending.
 - Not yet published to npm.

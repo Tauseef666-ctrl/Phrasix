@@ -55,8 +55,8 @@ npm test
 ## Platform notes
 
 - Linux: validated locally on Node.js 26.15.0 and in CI (`ubuntu-latest`, Node 22/24). See [`LINUX.md`](LINUX.md).
-- Termux: unverified. See [`TERMUX.md`](TERMUX.md).
-- Windows: partially validated in CI (`windows-latest`, Node 22/24); manual PowerShell checks pending. See [`WINDOWS.md`](WINDOWS.md).
+- Termux: built CLI validated in a Termux rootfs (`nodejs-lts` 24.24.0, npm 12.2.3); physical Android device and `npm test` (Vitest/rolldown native binding) are not verified. See [`TERMUX.md`](TERMUX.md).
+- Windows: validated in CI (`windows-latest`, Node 22/24), including PowerShell stdin piping, `npm link`, and Kilo Code skill loading. See [`WINDOWS.md`](WINDOWS.md).
 - macOS: expected to work with standard Node.js; CI validation blocked by GitHub-hosted runner capacity, not yet tested.
 
 No native binaries, database, Docker, or network connection are required for basic compilation.
