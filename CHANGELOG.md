@@ -10,7 +10,10 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - OpenCode V2 plugin (`integrations/opencode/phrasix-layer.ts`) using the `prompt` session hook, verified with OpenCode v2.5.1 to persist the compiled prompt when on and pass through when off.
 - Kilo Code plugin (`integrations/kilo/phrasix-layer.ts`) using the `chat.message` hook, verified with `kilo` 7.8.40 and `kilocode` 7.10.0 to persist the compiled prompt when on and pass through when off.
 - Portable skill installation to `.agents/skills/phrasix/SKILL.md` for Freebuff/Kilo discovery; Freebuff has no verified prompt hook, so automatic interception is not claimed.
-- Layer tests covering config read/write, parent-directory lookup, skip rules, compilation, launch specs, plugin installation, and CLI behavior.
+- Layer `off` / `ask` / `on` modes with `phrasix layer ask`, `phrasix layer enhance on|off`, and legacy `{ enabled }` config compatibility.
+- Explicit confirmation in `phrasix launch`: full prompt preview with enhanced / deterministic / original / cancel choices, `--enhance` for planner use, and `--yes` for non-interactive scripts.
+- Optional prompt-architect enhancement stage (`src/layer/enhance.ts`): runs the configured OpenCode or Kilo CLI in plan mode with JSON-lines output parsing, bounded output, timeout, enhanced marker, recursion guard, and deterministic fallback; `ask` in-session hooks pass through unchanged.
+- Layer tests covering config read/write, legacy configs, parent-directory lookup, skip rules, modes, compilation, enhancement runner/fallback/parsing, launch confirmation paths, launch specs, plugin installation, and CLI behavior.
 - Golden fixtures for the remaining 8 domains (software, frontend, application, design, motion, 3d, video, general), bringing coverage to all 12 domains.
 - Domain registry invariant tests for profile completeness, clarification/assumption rules, and explicit domain overrides.
 - Linux CI tarball smoke test: pack, install into a temporary project, run the CLI, and import library exports.

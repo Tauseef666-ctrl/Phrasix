@@ -11,18 +11,29 @@ The skill explains when to compile a prompt, how to preserve intent, how to clas
 
 ## Automatic prompt layer
 
-The optional layer rewrites eligible user prompts into compiled prompts before the agent sees them. It is shared per project through `.phrasix/layer.json` and can be toggled on or off:
+The optional layer prepares eligible user prompts before the agent sees them. It is shared per project through `.phrasix/layer.json` and is off by default:
 
 ```sh
 phrasix layer install
-phrasix layer on
+phrasix layer ask
+phrasix launch opencode "Build a portfolio website"
 phrasix layer status
+phrasix layer enhance on
+phrasix layer on
 phrasix layer off
 ```
 
+Modes:
+
+- `off` — original request passes through.
+- `ask` — in-session hooks pass through unchanged; `phrasix launch` shows a preview and asks whether to use the enhanced prompt, deterministic prompt, original request, or cancel.
+- `on` — eligible prompts are compiled automatically in plugins and launches.
+
 `layer install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. The project must be able to resolve `phrasix/layer` (for example, `npm link phrasix` in the project after `npm link` in the Phrasix checkout). It does not modify global agent configuration.
 
-See [`LAYER.md`](LAYER.md) for setup, skip rules, verification details, and the side-by-side workflow.
+The optional planner enhancement (`layer enhance on` or `launch --enhance`) runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure. Real-model planner quality is not yet verified; tests use injected/stub runners.
+
+See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, verification details, and the side-by-side workflow.
 
 ## OpenCode — VERIFIED
 
@@ -53,6 +64,8 @@ Compile this with Phrasix: "Build a portfolio website with a contact form using 
 Expected behavior: return the compiled prompt only; do not create project files or execute the described task.
 
 ### OpenCode automatic layer — VERIFIED
+
+In `ask` mode the plugin passes the prompt through unchanged; per-prompt OpenCode TUI confirmation is not implemented or verified. Use `phrasix launch opencode` for preview/confirmation or `phrasix layer on` for automatic rewriting.
 
 The OpenCode V2 server plugin uses the `prompt` session hook:
 
@@ -90,6 +103,8 @@ Verified with `kilo 7.8.40`, `kilocode 7.10.0` (`@kilocode/cli` 7.10.0), and Win
 - To use the skill in a Kilo Code project, copy `integrations/agent-skills/phrasix` to `.kilo/skills/phrasix` or keep a legacy `opencode.json` `skills` path as this repository does.
 
 ### Kilo Code automatic layer — VERIFIED
+
+In `ask` mode the plugin passes the prompt through unchanged; Kilo has no verified confirmation hook. Use `phrasix launch kilo` for preview/confirmation or `phrasix layer on` for automatic rewriting.
 
 The Kilo plugin uses the `chat.message` hook and rewrites the first non-synthetic text part:
 

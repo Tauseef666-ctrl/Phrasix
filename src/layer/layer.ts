@@ -7,23 +7,64 @@ import { LevelSchema, type Level } from '../core/schema.js';
 import { runPipeline } from '../core/pipeline.js';
 import { renderMarkdown } from '../output/markdown.js';
 import { InputError, IoError } from '../core/errors.js';
+import {
+  ENHANCE_AGENTS,
+  ENHANCED_MARKER,
+  enhancePrompt,
+  type EnhancementResult,
+} from './enhance.js';
 
 export const LAYER_DIR = '.phrasix';
 export const LAYER_FILE = 'layer.json';
+export const LAYER_MODES = ['off', 'ask', 'on'] as const;
+export const LayerModeSchema = z.enum(LAYER_MODES);
+export type LayerMode = z.output<typeof LayerModeSchema>;
+
+export const EnhanceConfigSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    agent: z.enum(ENHANCE_AGENTS).default('opencode'),
+    agentMode: z.string().trim().min(1).default('plan'),
+    timeoutMs: z.number().int().positive().max(600_000).default(120_000),
+    maxChars: z.number().int().positive().max(200_000).default(12_000),
+  })
+  .strict();
+
+export type EnhanceConfig = z.output<typeof EnhanceConfigSchema>;
+
+export const DEFAULT_ENHANCE_CONFIG: EnhanceConfig = {
+  enabled: false,
+  agent: 'opencode',
+  agentMode: 'plan',
+  timeoutMs: 120_000,
+  maxChars: 12_000,
+};
+
+const RawLayerConfigSchema = z
+  .object({
+    mode: LayerModeSchema.optional(),
+    enabled: z.boolean().optional(),
+    level: LevelSchema.default('standard'),
+    domain: DomainIdSchema.optional(),
+    enhance: EnhanceConfigSchema.optional(),
+  })
+  .strict();
 
 export const LayerConfigSchema = z
   .object({
-    enabled: z.boolean().default(false),
-    level: LevelSchema.default('standard'),
+    mode: LayerModeSchema,
+    level: LevelSchema,
     domain: DomainIdSchema.optional(),
+    enhance: EnhanceConfigSchema,
   })
   .strict();
 
 export type LayerConfig = z.output<typeof LayerConfigSchema>;
 
 export const DEFAULT_LAYER_CONFIG: LayerConfig = {
-  enabled: false,
+  mode: 'off',
   level: 'standard',
+  enhance: DEFAULT_ENHANCE_CONFIG,
 };
 
 export interface LayerState {
@@ -34,6 +75,8 @@ export interface LayerState {
 
 export type LayerPassthroughReason =
   | 'disabled'
+  | 'needs-confirmation'
+  | 'recursion-guard'
   | 'invalid-config'
   | 'empty'
   | 'command'
@@ -44,8 +87,23 @@ export type LayerPassthroughReason =
   | 'compile-error';
 
 export type LayerApplication =
-  | { action: 'compiled'; text: string; domain: DomainId; level: Level }
+  | {
+      action: 'compiled';
+      text: string;
+      domain: DomainId;
+      level: Level;
+      enhanced: boolean;
+      enhancementError?: string;
+    }
   | { action: 'passthrough'; text: string; reason: LayerPassthroughReason };
+
+export interface LayerConfigPatch {
+  mode?: LayerMode;
+  enabled?: boolean;
+  level?: Level;
+  domain?: DomainId;
+  enhance?: Partial<EnhanceConfig>;
+}
 
 const TRIVIAL_MESSAGES = new Set([
   'yes',
@@ -81,6 +139,24 @@ const TRIVIAL_MESSAGES = new Set([
   'kk',
 ]);
 
+function defaultLayerConfig(): LayerConfig {
+  return {
+    mode: DEFAULT_LAYER_CONFIG.mode,
+    level: DEFAULT_LAYER_CONFIG.level,
+    enhance: { ...DEFAULT_ENHANCE_CONFIG },
+  };
+}
+
+function normalizeLayerConfig(raw: z.output<typeof RawLayerConfigSchema>): LayerConfig {
+  const mode: LayerMode = raw.mode ?? (raw.enabled === true ? 'on' : 'off');
+  return {
+    mode,
+    level: raw.level,
+    ...(raw.domain ? { domain: raw.domain } : {}),
+    enhance: { ...DEFAULT_ENHANCE_CONFIG, ...(raw.enhance ?? {}) },
+  };
+}
+
 export function getLayerFilePath(cwd: string = process.cwd()): string {
   const start = path.resolve(cwd);
   let current = start;
@@ -100,7 +176,7 @@ export async function readLayerState(cwd: string = process.cwd()): Promise<Layer
     raw = await readFile(file, 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return { config: { ...DEFAULT_LAYER_CONFIG }, file, exists: false };
+      return { config: defaultLayerConfig(), file, exists: false };
     }
     throw new IoError(
       `Could not read layer config ${file}: ${error instanceof Error ? error.message : String(error)}`,
@@ -113,21 +189,26 @@ export async function readLayerState(cwd: string = process.cwd()): Promise<Layer
   } catch {
     throw new InputError(`Layer config is not valid JSON: ${file}`);
   }
-  const parsed = LayerConfigSchema.safeParse(json);
+  const parsed = RawLayerConfigSchema.safeParse(json);
   if (!parsed.success) {
     throw new InputError(
       `Layer config is invalid (${file}): ${parsed.error.issues.map((issue) => issue.message).join('; ')}`,
     );
   }
-  return { config: parsed.data, file, exists: true };
+  return { config: normalizeLayerConfig(parsed.data), file, exists: true };
 }
 
-export async function writeLayerConfig(
-  cwd: string,
-  patch: Partial<Pick<LayerConfig, 'enabled' | 'level' | 'domain'>>,
-): Promise<LayerState> {
+export async function writeLayerConfig(cwd: string, patch: LayerConfigPatch): Promise<LayerState> {
   const current = await readLayerState(cwd);
-  const merged = { ...current.config, ...patch };
+  const mode: LayerMode =
+    patch.mode ??
+    (patch.enabled !== undefined ? (patch.enabled ? 'on' : 'off') : current.config.mode);
+  const merged = {
+    mode,
+    level: patch.level ?? current.config.level,
+    domain: 'domain' in patch ? patch.domain : current.config.domain,
+    enhance: { ...current.config.enhance, ...(patch.enhance ?? {}) },
+  };
   if (merged.domain === undefined) delete merged.domain;
   const parsed = LayerConfigSchema.safeParse(merged);
   if (!parsed.success) {
@@ -136,8 +217,9 @@ export async function writeLayerConfig(
     );
   }
   const stored: Record<string, unknown> = {
-    enabled: parsed.data.enabled,
+    mode: parsed.data.mode,
     level: parsed.data.level,
+    enhance: parsed.data.enhance,
   };
   if (parsed.data.domain) stored.domain = parsed.data.domain;
   try {
@@ -155,7 +237,9 @@ export function skipReasonForInput(input: string): LayerPassthroughReason | unde
   const trimmed = input.trim();
   if (!trimmed) return 'empty';
   if (trimmed.startsWith('/') || trimmed.startsWith('!')) return 'command';
-  if (trimmed.startsWith('# Compiled Prompt')) return 'already-compiled';
+  if (trimmed.startsWith('# Compiled Prompt') || trimmed.startsWith(ENHANCED_MARKER)) {
+    return 'already-compiled';
+  }
   if (trimmed.includes('```')) return 'contains-code';
 
   const normalized = trimmed
@@ -169,17 +253,37 @@ export function skipReasonForInput(input: string): LayerPassthroughReason | unde
   return undefined;
 }
 
+export function compileLayerPrompt(
+  input: string,
+  config: LayerConfig,
+): { text: string; domain: DomainId; level: Level } {
+  const { prompt } = runPipeline({
+    input: input.trim(),
+    level: config.level,
+    ...(config.domain ? { domain: config.domain } : {}),
+  });
+  return {
+    text: renderMarkdown(prompt),
+    domain: prompt.domain,
+    level: prompt.level,
+  };
+}
+
 export async function applyLayer(
   input: string,
   cwd: string = process.cwd(),
 ): Promise<LayerApplication> {
+  if (process.env.PHRASIX_LAYER_DISABLE === '1') {
+    return { action: 'passthrough', text: input, reason: 'recursion-guard' };
+  }
+
   let state: LayerState;
   try {
     state = await readLayerState(cwd);
   } catch {
     return { action: 'passthrough', text: input, reason: 'invalid-config' };
   }
-  if (!state.config.enabled) {
+  if (state.config.mode === 'off') {
     return { action: 'passthrough', text: input, reason: 'disabled' };
   }
 
@@ -187,19 +291,35 @@ export async function applyLayer(
   if (skipReason) {
     return { action: 'passthrough', text: input, reason: skipReason };
   }
+  if (state.config.mode === 'ask') {
+    return { action: 'passthrough', text: input, reason: 'needs-confirmation' };
+  }
 
   try {
-    const trimmed = input.trim();
-    const { prompt } = runPipeline({
-      input: trimmed,
-      level: state.config.level,
-      ...(state.config.domain ? { domain: state.config.domain } : {}),
-    });
+    const compiled = compileLayerPrompt(input, state.config);
+    if (!state.config.enhance.enabled) {
+      return { action: 'compiled', ...compiled, enhanced: false };
+    }
+    const enhanced: EnhancementResult = await enhancePrompt(
+      input.trim(),
+      compiled.text,
+      state.config.enhance,
+      cwd,
+    );
+    if (enhanced.ok) {
+      return {
+        action: 'compiled',
+        text: enhanced.text,
+        domain: compiled.domain,
+        level: compiled.level,
+        enhanced: true,
+      };
+    }
     return {
       action: 'compiled',
-      text: renderMarkdown(prompt),
-      domain: prompt.domain,
-      level: prompt.level,
+      ...compiled,
+      enhanced: false,
+      enhancementError: enhanced.message,
     };
   } catch {
     return { action: 'passthrough', text: input, reason: 'compile-error' };

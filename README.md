@@ -68,21 +68,26 @@ The compiler never executes the task it describes. See [`docs/PROMPT_ENGINE.md`]
 
 ## Automatic agent layer
 
-An optional project-local layer compiles eligible prompts before OpenCode or Kilo Code sees them. It is shared through `.phrasix/layer.json` and can be toggled on or off:
+An optional project-local layer prepares prompts before OpenCode or Kilo Code sees them. It is off by default and shared through `.phrasix/layer.json`:
 
 ```sh
 phrasix layer install
-phrasix layer on
+phrasix layer ask
+phrasix layer enhance on
 phrasix launch opencode "Build a portfolio website"
-phrasix launch kilo "Build a portfolio website"
+phrasix launch kilo "Build a portfolio website" --enhance
+phrasix layer on
 phrasix layer off
 ```
 
-- OpenCode and Kilo Code plugins are verified to persist the compiled prompt when on and pass through when off.
+- `ask` shows a preview in `phrasix launch` and asks whether to use the enhanced prompt, deterministic prompt, original request, or cancel. In-session plugins pass through in `ask` mode.
+- `on` applies eligible prompts automatically; `off` disables the layer. Missing config defaults to `off`.
+- The optional planner stage runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure, with a recursion guard.
+- OpenCode and Kilo Code plugins are verified to persist the compiled prompt when on and pass through when off (using an unavailable model; full model execution is not verified).
 - Freebuff 0.2.39 has no verified prompt hook; the layer installs the portable skill for discovery, and `phrasix launch freebuff` explains the manual fallback.
 - The layer never executes the request and does not modify global agent configuration.
 
-See [`docs/LAYER.md`](docs/LAYER.md) for setup, skip rules, scope, future uses, scaling notes, and the side-by-side workflow.
+See [`docs/LAYER.md`](docs/LAYER.md) for setup, modes, enhancement, skip rules, scope, future uses, scaling notes, and the side-by-side workflow.
 
 ## Quick start
 
@@ -116,8 +121,10 @@ phrasix config
 phrasix doctor
 phrasix serve
 phrasix layer status
-phrasix layer on
+phrasix layer ask
+phrasix layer enhance on
 phrasix launch opencode "Build a portfolio website"
+phrasix layer on
 phrasix layer off
 ```
 

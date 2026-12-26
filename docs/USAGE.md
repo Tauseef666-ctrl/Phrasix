@@ -96,13 +96,17 @@ In OpenCode, the repo's `opencode.json` exposes the skill from `integrations/age
 
 ## Automatic agent layer
 
-For OpenCode and Kilo Code, an optional project-local layer compiles eligible prompts automatically before the agent sees them. It is shared through `.phrasix/layer.json` and can be toggled on or off:
+For OpenCode and Kilo Code, an optional project-local layer prepares eligible prompts before the agent sees them. It is shared through `.phrasix/layer.json` and is off by default. For a confirmation-first workflow, use `ask` and `launch`:
 
 ```sh
 phrasix layer install
-phrasix layer on
+phrasix layer ask
+phrasix layer enhance on
 phrasix launch opencode "Build a portfolio website"
+phrasix layer on      # optional: apply automatically in-session
 phrasix layer off
 ```
 
-Freebuff has no verified prompt hook, so it remains manual/skill-based. See [`LAYER.md`](LAYER.md) for setup, skip rules, and the side-by-side workflow.
+In `ask` mode, in-session plugins pass through until you launch through Phrasix and confirm the preview (enhanced, deterministic, original, or cancel). In `on` mode, eligible prompts are applied automatically. `layer enhance on` or `launch --enhance` runs the configured planner CLI agent and falls back to the deterministic prompt if planning fails.
+
+Freebuff has no verified prompt hook, so it remains manual/skill-based. See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, and the side-by-side workflow.

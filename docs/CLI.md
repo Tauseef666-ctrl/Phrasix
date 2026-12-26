@@ -4,18 +4,18 @@ Command name: `phrasix` (provisional). Run `phrasix --help` for the built-in hel
 
 ## Global
 
-| Command                            | Description                                                 |
-| ---------------------------------- | ----------------------------------------------------------- |
-| `phrasix --help`                   | Show help                                                   |
-| `phrasix --version`, `-v`          | Show version                                                |
-| `phrasix compile [text] [options]` | Compile a request into a prompt                             |
-| `phrasix domains`                  | List supported domain IDs                                   |
-| `phrasix config`                   | Show current local configuration                            |
-| `phrasix config set <key> <value>` | Update a config value                                       |
-| `phrasix doctor`                   | Show environment and config diagnostics                     |
-| `phrasix serve [--port <n>]`       | Start the local web UI on 127.0.0.1                         |
-| `phrasix layer [action]`           | Toggle, inspect, or install the shared project prompt layer |
-| `phrasix launch <agent> <request>` | Compile a request and open it in an agent                   |
+| Command                            | Description                                            |
+| ---------------------------------- | ------------------------------------------------------ |
+| `phrasix --help`                   | Show help                                              |
+| `phrasix --version`, `-v`          | Show version                                           |
+| `phrasix compile [text] [options]` | Compile a request into a prompt                        |
+| `phrasix domains`                  | List supported domain IDs                              |
+| `phrasix config`                   | Show current local configuration                       |
+| `phrasix config set <key> <value>` | Update a config value                                  |
+| `phrasix doctor`                   | Show environment and config diagnostics                |
+| `phrasix serve [--port <n>]`       | Start the local web UI on 127.0.0.1                    |
+| `phrasix layer [action]`           | Control, inspect, enhance, or install the shared layer |
+| `phrasix launch <agent> <request>` | Prepare a prompt, confirm, and open it in an agent     |
 
 ## `compile`
 
@@ -102,27 +102,49 @@ Manages the optional project-local prompt layer shared by supported agents. The 
 phrasix layer status
 phrasix layer on
 phrasix layer off
+phrasix layer ask
+phrasix layer enhance on
+phrasix layer enhance off
 phrasix layer install
 phrasix layer install --force
 ```
 
-- `on` / `off` set `enabled` and preserve `level` and `domain`.
-- `status` prints the current state and config file path.
+- `on` / `off` / `ask` set `mode` and preserve `level`, `domain`, and enhancement settings. Default when no file exists is `off`.
+- `enhance on|off` toggles the optional planner stage and preserves the current mode.
+- `status` prints the current mode, level, enhancement settings, and config file path.
 - `install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. It refuses to overwrite existing files unless `--force` is passed, and warns if `phrasix/layer` is not resolvable from the project.
-- `level` and `domain` can be set by editing `.phrasix/layer.json` directly.
+- `level`, `domain`, and `enhance.agent` / `agentMode` / `timeoutMs` / `maxChars` can be set by editing `.phrasix/layer.json` directly.
+- Legacy `{"enabled": true|false}` configs are read as `on`/`off`.
 
-See [`LAYER.md`](LAYER.md) for setup, skip rules, and verification details.
+See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, and verification details.
 
 ## `launch`
 
-Compiles a request with the shared layer and opens an agent with `--prompt`:
+Prepares a request and opens an agent with `--prompt`:
 
 ```sh
 phrasix launch opencode "Build a portfolio website"
 phrasix launch kilo "Build a portfolio website"
+phrasix launch kilo "Build a portfolio website" --enhance
+phrasix launch opencode "Build a portfolio website" --yes
 ```
 
-Supported agents: `opencode`, `kilo` (alias `kilocode`), and `freebuff`. Freebuff is not supported by `launch` because Freebuff 0.2.39 has no initial-prompt flag; the command exits with code 2 and explains the manual fallback. If the layer is off, the original request is passed through and a note is written to stderr.
+Options:
+
+| Option      | Description                                                                     |
+| ----------- | ------------------------------------------------------------------------------- |
+| `--enhance` | Run the configured planner CLI agent to define a detailed prompt for launch     |
+| `--yes`     | Skip the confirmation prompt and use enhanced (when available) or deterministic |
+
+Behavior by layer mode:
+
+- `off` — original request passes through with a stderr note. `--enhance` opts into preview/confirmation for that launch.
+- `ask` — shows a full preview on stderr and asks: `e` enhanced (if available), `d` deterministic, `o` original, `c` cancel. Empty input or EOF cancels. `--yes` skips the prompt.
+- `on` — applies enhanced (if available) or deterministic automatically, without asking.
+
+Planner failures fall back to the deterministic prompt with a stderr note. Prompt text is passed to the agent as an argument and is never executed by Phrasix.
+
+Supported agents: `opencode`, `kilo` (alias `kilocode`), and `freebuff`. Freebuff is not supported by `launch` because Freebuff 0.2.39 has no initial-prompt flag; the command exits with code 2 and explains the manual fallback.
 
 ## Exit codes
 

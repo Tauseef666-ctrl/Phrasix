@@ -9,27 +9,52 @@ interface LayerCommandOptions {
   force?: boolean;
 }
 
+const USAGE = 'Usage: phrasix layer on|off|ask|status|install|enhance <on|off> [--force]';
+
 export function registerLayerCommand(program: Command): void {
   program
     .command('layer')
-    .description('Turn the shared project prompt layer on or off, show status, or install plugins')
-    .argument('[action]', 'on, off, status, or install', 'status')
+    .description(
+      'Control the shared project prompt layer: on, off, ask, status, enhance, or install',
+    )
+    .argument('[action]', 'on, off, ask, status, install, or enhance', 'status')
+    .argument('[value]', 'on or off when action is enhance')
     .option('--force', 'Overwrite existing layer integration files')
-    .action(async (action: string, options: LayerCommandOptions) => {
+    .action(async (action: string, value: string | undefined, options: LayerCommandOptions) => {
       const normalized = action.trim().toLowerCase();
-      if (normalized === 'on' || normalized === 'off') {
-        const state = await writeLayerConfig(process.cwd(), { enabled: normalized === 'on' });
+      if (normalized === 'on' || normalized === 'off' || normalized === 'ask') {
+        const state = await writeLayerConfig(process.cwd(), {
+          mode: normalized as 'on' | 'off' | 'ask',
+        });
+        const label =
+          normalized === 'on'
+            ? 'enabled'
+            : normalized === 'off'
+              ? 'disabled'
+              : 'set to ask (confirm before use)';
+        await writeStdout(`Phrasix layer ${label} in ${state.file}\n`);
+        return;
+      }
+      if (normalized === 'enhance') {
+        const enabledValue = value?.trim().toLowerCase();
+        if (enabledValue !== 'on' && enabledValue !== 'off') {
+          throw new InputError(USAGE);
+        }
+        const state = await writeLayerConfig(process.cwd(), {
+          enhance: { enabled: enabledValue === 'on' },
+        });
         await writeStdout(
-          `Phrasix layer ${normalized === 'on' ? 'enabled' : 'disabled'} in ${state.file}\n`,
+          `Phrasix enhancement ${enabledValue === 'on' ? 'enabled' : 'disabled'} in ${state.file}\n`,
         );
         return;
       }
       if (normalized === 'status') {
         const state = await readLayerState(process.cwd());
-        const domain = state.config.domain ? `, domain=${state.config.domain}` : '';
+        const config = state.config;
+        const domain = config.domain ? `, domain=${config.domain}` : '';
         const source = state.exists ? state.file : `${state.file} (default, not created)`;
         await writeStdout(
-          `Phrasix layer: ${state.config.enabled ? 'on' : 'off'} (level=${state.config.level}${domain}) ${source}\n`,
+          `Phrasix layer: ${config.mode} (level=${config.level}${domain}, enhance=${config.enhance.enabled ? 'on' : 'off'}, planner=${config.enhance.agent}/${config.enhance.agentMode}, timeoutMs=${config.enhance.timeoutMs}, maxChars=${config.enhance.maxChars}) ${source}\n`,
         );
         return;
       }
@@ -48,6 +73,6 @@ export function registerLayerCommand(program: Command): void {
         }
         return;
       }
-      throw new InputError('Usage: phrasix layer on|off|status|install [--force]');
+      throw new InputError(USAGE);
     });
 }
