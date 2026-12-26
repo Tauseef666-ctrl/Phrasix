@@ -181,19 +181,20 @@ Implemented and verified in this repository:
 - File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
 - Local web UI (`phrasix serve`): loopback-only server, browser form, Markdown/JSON output, separate diagnostics, capped input, verified by automated tests and a manual Linux smoke test.
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
-- OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
+- OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`, and skill loading verified on Termux with OpenCode v2.6.7.
 - Kilo Code skill discovery verified with `kilo 7.8.40`, `kilocode 7.10.0`, and Windows CI (`@kilocode/cli@7.10.0`).
 - Freebuff 0.2.39 import/scan discovered and parsed the skill; full in-session invocation requires a logged-in account and is not verified.
 - Linux and Windows CI validation with Node.js 22 and 24 (79 tests on each, including golden fixtures and web UI server tests).
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
-- Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked by a Vitest/rolldown native-binding issue and physical Android devices are untested.
+- Physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests), and local web server HTTP checks pass when cloned into `$HOME` (shared storage does not support symlinks).
+- Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked there by a Vitest/rolldown native-binding issue for `android x64`.
 - Packed tarball (`npm pack`) install and CLI smoke test verified locally.
 - Automated tests, linting, formatting, and type checking.
 
 Not yet verified:
 
 - macOS runtime validation.
-- Physical Android device/kernel validation, web UI browser testing on Termux, and OpenCode skill loading on Termux.
+- Web UI browser interaction testing in an Android browser on Termux.
 - Freebuff end-to-end skill invocation (login required).
 - npm publication and public GitHub release.
 - Permanent brand, npm package, and CLI name.

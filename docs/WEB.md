@@ -1,6 +1,6 @@
 # Local Web UI
 
-Status: **verified locally on Linux** with automated server tests and a manual smoke test. The UI is a small local-only server that reuses the same deterministic core compiler as the CLI. Physical Termux browser validation is still pending.
+Status: **verified locally on Linux** with automated server tests and a manual smoke test, and the server's page and `/api/compile` were verified with HTTP requests on physical Termux. The UI is a small local-only server that reuses the same deterministic core compiler as the CLI. Physical Termux browser interaction is still pending.
 
 ## Start
 
@@ -84,4 +84,4 @@ The same local server is intended to work in Termux:
 phrasix serve
 ```
 
-Then open `http://127.0.0.1:3210` in the Android browser. The server's page and `/api/compile` were verified in a Termux rootfs with Node `fetch`, but not yet in an Android browser on a physical device; use the checklist in [`TERMUX.md`](TERMUX.md).
+Then open `http://127.0.0.1:3210` in the Android browser. The server's page (security headers, title) and `/api/compile` (Markdown, JSON, and `415` for a wrong content type) were verified on a physical Android 16 device in Termux with HTTP requests, but browser interaction (form controls, Copy button, diagnostics display) has not yet been verified in an Android browser; use the checklist in [`TERMUX.md`](TERMUX.md).

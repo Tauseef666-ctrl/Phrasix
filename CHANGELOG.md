@@ -2,6 +2,12 @@
 
 All notable changes are documented here. The format follows Keep a Changelog and semantic versioning once public releases begin.
 
+## [Unreleased]
+
+### Documentation
+
+- Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs; Android browser interaction remains pending.
+
 ## [0.1.0] — 2026-12-25
 
 ### Added
