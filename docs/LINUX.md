@@ -9,7 +9,7 @@ Status: **basic Linux validation completed** in this repository's development en
 - `npm run build`
 - `npm run typecheck`
 - `npm run lint`
-- `npm test` — 67 tests passed
+- `npm test` — 72 tests passed
 - CLI smoke tests: `--help`, `--version`, `compile`, `domains`, `config`, `doctor`, file input/output, stdin piping, overwrite protection
 - Automated CI runs on `ubuntu-latest` with Node.js 22 and 24
 - `npm pack` and installation of the tarball into a clean temporary prefix; installed `phrasix` binary executed successfully

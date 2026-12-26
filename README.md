@@ -181,7 +181,7 @@ Implemented and verified in this repository:
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`.
 - Kilo Code skill discovery verified with `kilo 7.8.40`, `kilocode 7.10.0`, and Windows CI (`@kilocode/cli@7.10.0`).
 - Freebuff 0.2.39 import/scan discovered and parsed the skill; full in-session invocation requires a logged-in account and is not verified.
-- Linux and Windows CI validation with Node.js 22 and 24 (67 tests on each).
+- Linux and Windows CI validation with Node.js 22 and 24 (72 tests on each, including golden fixtures).
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked by a Vitest/rolldown native-binding issue and physical Android devices are untested.
 - Packed tarball (`npm pack`) install and CLI smoke test verified locally.

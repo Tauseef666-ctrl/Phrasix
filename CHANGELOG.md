@@ -16,7 +16,7 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Inline text, file input/output, bounded UTF-8 stdin streaming (1 MiB default cap, `--max-bytes`), interactive input, overwrite protection (`--force`), backpressure/EPIPE handling, and predictable exit codes (0/1/2/3/4/130).
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode project integration via `opencode.json` (discovery, loading, and invocation verified with OpenCode v2.5.1).
-- Vitest test suite (67 tests), ESLint, Prettier, strict TypeScript config, CI on Linux and Windows (Node 22/24), release workflow template.
+- Vitest test suite (72 tests) including golden fixture coverage for Markdown and JSON output, ESLint, Prettier, strict TypeScript config, CI on Linux and Windows (Node 22/24), release workflow template.
 - `.gitattributes` enforcing LF line endings across platforms.
 - Apache-2.0 license and project documentation.
 
