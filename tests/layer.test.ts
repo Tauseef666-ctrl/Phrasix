@@ -259,46 +259,52 @@ describe('applyLayer', () => {
     expect(result.text).toContain('Build a portfolio website');
   });
 
-  it('uses the planner in on mode when enhancement is enabled', async () => {
-    await writeLayerConfig(workDir, { mode: 'on', enhance: { enabled: true } });
-    const stub = makeStub(`#!/bin/sh
+  it.skipIf(process.platform === 'win32')(
+    'uses the planner in on mode when enhancement is enabled',
+    async () => {
+      await writeLayerConfig(workDir, { mode: 'on', enhance: { enabled: true } });
+      const stub = makeStub(`#!/bin/sh
 printf '%s\\n' '{"type":"text","part":{"type":"text","text":"# Enhanced From Hook\\n\\nDetails"}}'
 exit 0
 `);
-    const previousPath = process.env.PATH;
-    process.env.PATH = `${stub.binDir}${path.delimiter}${previousPath ?? ''}`;
-    try {
-      const result = await applyLayer('Build a portfolio website', workDir);
-      expect(result.action).toBe('compiled');
-      if (result.action !== 'compiled') return;
-      expect(result.enhanced).toBe(true);
-      expect(result.text).toContain(ENHANCED_MARKER);
-      expect(result.text).toContain('Enhanced From Hook');
-    } finally {
-      if (previousPath === undefined) delete process.env.PATH;
-      else process.env.PATH = previousPath;
-    }
-  });
+      const previousPath = process.env.PATH;
+      process.env.PATH = `${stub.binDir}${path.delimiter}${previousPath ?? ''}`;
+      try {
+        const result = await applyLayer('Build a portfolio website', workDir);
+        expect(result.action).toBe('compiled');
+        if (result.action !== 'compiled') return;
+        expect(result.enhanced).toBe(true);
+        expect(result.text).toContain(ENHANCED_MARKER);
+        expect(result.text).toContain('Enhanced From Hook');
+      } finally {
+        if (previousPath === undefined) delete process.env.PATH;
+        else process.env.PATH = previousPath;
+      }
+    },
+  );
 
-  it('falls back to the deterministic prompt when planner enhancement fails', async () => {
-    await writeLayerConfig(workDir, { mode: 'on', enhance: { enabled: true } });
-    const stub = makeStub(`#!/bin/sh
+  it.skipIf(process.platform === 'win32')(
+    'falls back to the deterministic prompt when planner enhancement fails',
+    async () => {
+      await writeLayerConfig(workDir, { mode: 'on', enhance: { enabled: true } });
+      const stub = makeStub(`#!/bin/sh
 exit 1
 `);
-    const previousPath = process.env.PATH;
-    process.env.PATH = `${stub.binDir}${path.delimiter}${previousPath ?? ''}`;
-    try {
-      const result = await applyLayer('Build a portfolio website', workDir);
-      expect(result.action).toBe('compiled');
-      if (result.action !== 'compiled') return;
-      expect(result.enhanced).toBe(false);
-      expect(result.text).toContain('# Compiled Prompt');
-      expect(result.enhancementError).toContain('exited with code 1');
-    } finally {
-      if (previousPath === undefined) delete process.env.PATH;
-      else process.env.PATH = previousPath;
-    }
-  });
+      const previousPath = process.env.PATH;
+      process.env.PATH = `${stub.binDir}${path.delimiter}${previousPath ?? ''}`;
+      try {
+        const result = await applyLayer('Build a portfolio website', workDir);
+        expect(result.action).toBe('compiled');
+        if (result.action !== 'compiled') return;
+        expect(result.enhanced).toBe(false);
+        expect(result.text).toContain('# Compiled Prompt');
+        expect(result.enhancementError).toContain('exited with code 1');
+      } finally {
+        if (previousPath === undefined) delete process.env.PATH;
+        else process.env.PATH = previousPath;
+      }
+    },
+  );
 
   it('passes through skipped inputs and invalid configs unchanged', async () => {
     await writeLayerConfig(workDir, { mode: 'on' });
