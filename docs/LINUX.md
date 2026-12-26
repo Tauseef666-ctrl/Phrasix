@@ -9,11 +9,11 @@ Status: **basic Linux validation completed** in this repository's development en
 - `npm run build`
 - `npm run typecheck`
 - `npm run lint`
-- `npm test` — 79 tests passed
+- `npm test` — 91 tests passed
 - CLI smoke tests: `--help`, `--version`, `compile`, `domains`, `config`, `doctor`, file input/output, stdin piping, overwrite protection
 - Local web UI smoke test: `phrasix serve --port 3211` served the page and compiled a prompt through `POST /api/compile`
 - Automated CI runs on `ubuntu-latest` with Node.js 22 and 24
-- `npm pack` and installation of the tarball into a clean temporary prefix; installed `phrasix` binary executed successfully
+- `npm pack` and installation of the tarball into a clean temporary project; installed `phrasix` binary and library exports executed successfully (also checked in Linux CI)
 - OpenCode v2.5.1 skill discovery, loading, and actual invocation via `opencode.json`
 
 ## Setup

@@ -54,7 +54,7 @@ Environment: Android 16, `arm64-v8a` / `aarch64`, Termux `nodejs-lts` 24.24.0-1,
 - Config path resolved to `/data/data/com.termux/files/home/.config/phrasix/config.json`; `config set level advanced` persisted and was reset to `standard`.
 - Local web UI: `node dist/cli/index.js serve --port 3210` started, printed `http://127.0.0.1:3210`, served `/` with status 200 and the expected security headers and title, and `POST /api/compile` returned valid Markdown and JSON. A wrong content type returned `415`. The server stopped cleanly when killed. Loopback binding is set in `src/web/server.ts` (`127.0.0.1`); `/proc/net/tcp` is not readable without root on Android 16, so socket inspection was not possible.
 - Dev tooling: `npm run typecheck`, `npm run lint`, and `npm run format:check` all passed.
-- `npm test` passed on the physical device: 5 test files, 79 tests (`vitest run`, v5.1.2). `@rolldown/binding-android-arm64` resolved, unlike the `android x64` Termux rootfs below.
+- `npm test` passed on the physical device: 5 test files, 79 tests (`vitest run`, v5.1.2; test count at validation time — the suite has since grown). `@rolldown/binding-android-arm64` resolved, unlike the `android x64` Termux rootfs below.
 - OpenCode v2.6.7 on Termux loaded the project skill via `opencode.json` (`"skills": ["./integrations/agent-skills"]`). The `skill` tool with ID `phrasix` returned the skill instructions from `integrations/agent-skills/phrasix/SKILL.md` without executing the described task.
 - Not tested: physical Android browser interaction with the local web UI (form controls, Copy button, diagnostics display, JSON toggle).
 
@@ -94,7 +94,7 @@ Open `http://127.0.0.1:3210` in the Android browser. The page and `/api/compile`
 - [x] `npm run build` completes (directly on physical Termux; with the termux-exec `LD_PRELOAD` workaround in the x64 rootfs)
 - [x] `phrasix --help`, `--version`, `domains`, `doctor` work
 - [x] `compile` works with inline text, stdin, `--input`, `--output`
-- [x] `npm test` passes on physical Android arm64 (79 tests); still blocked in the `android x64` rootfs by the Vitest/rolldown native binding
+- [x] `npm test` passes on physical Android arm64 (79 tests at validation time); still blocked in the `android x64` rootfs by the Vitest/rolldown native binding
 - [x] Config path resolves under Termux home directory
 - [x] Local web server serves the page and compiles via `/api/compile` on physical Termux (HTTP requests)
 - [ ] Local web UI opens and compiles in a physical Termux browser

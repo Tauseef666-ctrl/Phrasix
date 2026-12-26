@@ -37,7 +37,7 @@ npm install -g ./phrasix-0.1.0.tgz
 phrasix --help
 ```
 
-Verified locally: `npm pack` produces `phrasix-0.1.0.tgz`, and installing that tarball in a temporary project exposes the `phrasix` CLI and library exports (`compileRequest`, `runPipeline`).
+Verified locally and in Linux CI: `npm pack` produces `phrasix-0.1.0.tgz`, and installing that tarball in a temporary project exposes the `phrasix` CLI and library exports (`compileRequest`, `runPipeline`).
 
 ## Run without building (development)
 
@@ -58,7 +58,7 @@ npm test
 ## Platform notes
 
 - Linux: validated locally on Node.js 26.15.0 and in CI (`ubuntu-latest`, Node 22/24). See [`LINUX.md`](LINUX.md).
-- Termux: validated on physical Android 16 `arm64-v8a` (`nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0) — CLI, `npm run check` (79 tests), OpenCode skill loading, and local web server HTTP checks pass. Clone into `$HOME` (Android shared storage does not support the symlinks `npm install` needs). Local web UI browser interaction is not verified. See [`TERMUX.md`](TERMUX.md) and [`WEB.md`](WEB.md).
+- Termux: validated on physical Android 16 `arm64-v8a` (`nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0) — CLI, `npm run check` (79 tests at validation time), OpenCode skill loading, and local web server HTTP checks pass. Clone into `$HOME` (Android shared storage does not support the symlinks `npm install` needs). Local web UI browser interaction is not verified. See [`TERMUX.md`](TERMUX.md) and [`WEB.md`](WEB.md).
 - Windows: validated in CI (`windows-latest`, Node 22/24), including PowerShell stdin piping, `npm link`, and Kilo Code skill loading. See [`WINDOWS.md`](WINDOWS.md).
 - macOS: expected to work with standard Node.js; CI validation blocked by GitHub-hosted runner capacity, not yet tested.
 

@@ -4,9 +4,19 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ## [Unreleased]
 
+### Added
+
+- Golden fixtures for the remaining 8 domains (software, frontend, application, design, motion, 3d, video, general), bringing coverage to all 12 domains.
+- Domain registry invariant tests for profile completeness, clarification/assumption rules, and explicit domain overrides.
+- Linux CI tarball smoke test: pack, install into a temporary project, run the CLI, and import library exports.
+
+### Fixed
+
+- Video domain classification now recognizes `camera` as a video keyword, so requests like "30 second video … with slow camera panning" are classified as `video` instead of `3d`.
+
 ### Documentation
 
-- Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs; Android browser interaction remains pending.
+- Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs; Android browser interaction remains pending.
 
 ## [0.1.0] — 2026-12-25
 

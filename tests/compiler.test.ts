@@ -28,6 +28,7 @@ describe('classification', () => {
     ['Build an interactive WebGL scene with Three.js', '3d'],
     ['Create an image of a mountain at sunset', 'image'],
     ['Generate a 60 second video of a city', 'video'],
+    ['Generate a 30 second vertical video of a city at night with slow camera panning', 'video'],
     ['Explain photosynthesis simply', 'general'],
   ])('classifies "%s" as %s', (input, expected) => {
     expect(classifyDomain(input).domain).toBe(expected);

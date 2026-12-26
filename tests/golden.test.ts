@@ -47,6 +47,63 @@ const cases: Array<{
     },
     format: 'markdown',
   },
+  {
+    file: 'software-standard.md',
+    request: {
+      input:
+        'Refactor a TypeScript module to separate parsing from I/O and add unit tests using Vitest.',
+      level: 'standard',
+    },
+    format: 'markdown',
+  },
+  {
+    file: 'frontend-standard.md',
+    request: {
+      input: 'Build a React dashboard component with loading and error states using TypeScript.',
+      level: 'standard',
+    },
+    format: 'markdown',
+  },
+  {
+    file: 'application-quick.md',
+    request: { input: 'Build a cross-platform desktop note-taking app.', level: 'quick' },
+    format: 'markdown',
+  },
+  {
+    file: 'design-standard.md',
+    request: {
+      input: 'Design a checkout user flow and wireframe for returning customers.',
+      level: 'standard',
+    },
+    format: 'markdown',
+  },
+  {
+    file: 'motion-quick.md',
+    request: { input: 'Add a hover micro-interaction to the primary button.', level: 'quick' },
+    format: 'markdown',
+  },
+  {
+    file: 'three-d-standard.md',
+    request: {
+      input: 'Build an interactive Three.js product viewer with orbit controls.',
+      level: 'standard',
+    },
+    format: 'markdown',
+  },
+  {
+    file: 'video-advanced.md',
+    request: {
+      input:
+        'Generate a 30 second vertical video of a city at night for Instagram with slow camera panning.',
+      level: 'advanced',
+    },
+    format: 'markdown',
+  },
+  {
+    file: 'general-quick.md',
+    request: { input: 'Explain photosynthesis simply for a student.', level: 'quick' },
+    format: 'markdown',
+  },
 ];
 
 describe('golden fixtures', () => {

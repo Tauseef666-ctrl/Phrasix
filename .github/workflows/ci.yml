@@ -23,6 +23,19 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run check
+      - name: Verify packed tarball
+        if: runner.os == 'Linux' && matrix.node-version == 24
+        shell: bash
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/phrasix-pack-smoke"
+          cd "$RUNNER_TEMP/phrasix-pack-smoke"
+          npm init -y >/dev/null
+          npm install "$RUNNER_TEMP/phrasix-0.1.0.tgz" --no-audit --no-fund
+          ./node_modules/.bin/phrasix --version
+          ./node_modules/.bin/phrasix compile 'Build a portfolio website' --level quick > prompt.md
+          grep -q '# Compiled Prompt' prompt.md
+          node --input-type=module -e "import { compileRequest, runPipeline } from 'phrasix'; const prompt = compileRequest({ input: 'Build a portfolio website' }); if (prompt.domain !== 'web' || !runPipeline({ input: 'Build a portfolio website' }).diagnostics) process.exit(1);"
       - name: Verify PowerShell stdin piping
         if: runner.os == 'Windows'
         shell: pwsh

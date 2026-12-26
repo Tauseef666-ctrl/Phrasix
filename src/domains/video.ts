@@ -21,6 +21,7 @@ export const videoProfile: DomainProfile = {
     'kling',
     'camera movement',
     'clip',
+    'camera',
   ],
   role: 'Video prompt director',
   suggestedRequirements: [
