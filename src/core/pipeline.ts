@@ -9,6 +9,7 @@ import { InputError, ValidationError } from './errors.js';
 import { CompileRequestSchema, type CompiledPrompt, type CompileRequest } from './schema.js';
 import type { CompileResult } from './types.js';
 import { validatePrompt } from './validator.js';
+import { buildTeamPlan } from '../team/team.js';
 
 function formatZodError(error: z.ZodError): string {
   const issue = error.issues[0];
@@ -49,7 +50,19 @@ export function runPipeline(request: CompileRequest): CompileResult {
   const analyzed = analyzeInput(input);
   const warnings = detectContradictions(input);
   const enrichment = enrichPrompt(profile, analyzed, level, warnings);
-  const prompt = compilePrompt({ analyzed, domain, relatedDomains, level, enrichment });
+  const basePrompt = compilePrompt({ analyzed, domain, relatedDomains, level, enrichment });
+  const teamOptions = options.team?.enabled ? options.team : undefined;
+  const prompt: CompiledPrompt = teamOptions
+    ? {
+        ...basePrompt,
+        team: buildTeamPlan({
+          prompt: basePrompt,
+          profile,
+          options: teamOptions,
+          ...(options.device ? { device: options.device } : {}),
+        }),
+      }
+    : basePrompt;
 
   const validation = validatePrompt(prompt);
   if (!validation.valid) {

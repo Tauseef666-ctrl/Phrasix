@@ -12,6 +12,10 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Portable skill installation to `.agents/skills/phrasix/SKILL.md` for Freebuff/Kilo discovery; Freebuff has no verified prompt hook, so automatic interception is not claimed.
 - Layer `off` / `ask` / `on` modes with `phrasix layer ask`, `phrasix layer enhance on|off`, and legacy `{ enabled }` config compatibility.
 - `phrasix layer level simple|standard|advanced` to choose the layer prompt level (`simple` is an alias for `quick`) while preserving mode, domain, and enhancement settings.
+- Optional team plan addon (`--team`, `phrasix layer team on|off`, `<!-- phrasix:team -->` skip marker): deterministic orchestrator + subagent role prompts, dependency task graph, per-task `owns`/`readOnly`/`forbidden` ownership, shared-file integration ownership, handoff contract, engineering specification, definition of done, level-based role budgets, configurable `team.maxAgents`/`maxRounds`/`maxChars`, and deterministic validation for write overlap, forbidden paths, cycles, role budget, and output length.
+- `phrasix device [--format markdown|json] [--report <file>]`: safe allowlisted local device baseline with `schemaVersion`, source, and confidence; strict AI-report validation, redaction/rejection of personal/environment/credential data, local-facts-first merge, and conservative no-profile fallback.
+- Team integration across `compile --team`, `launch --team`, `--device`, `.phrasix/layer.json` team config, `.phrasix/device.json` automatic loading, status output, and safe sequential/manual host fallback instructions.
+- `tests/team.test.ts` covering team plans across levels, determinism, ownership/cycle rejection, device limits, safe profile collection/redaction/merge, profile loading, CLI team/device behavior, and length limits.
 - Explicit confirmation in `phrasix launch`: full prompt preview with enhanced / deterministic / original / cancel choices, `--enhance` for planner use, and `--yes` for non-interactive scripts.
 - Optional prompt-architect enhancement stage (`src/layer/enhance.ts`): runs the configured OpenCode or Kilo CLI in plan mode with JSON-lines output parsing, bounded output, timeout, enhanced marker, recursion guard, and deterministic fallback; `ask` in-session hooks pass through unchanged.
 - Layer tests covering config read/write, legacy configs, parent-directory lookup, skip rules, modes, compilation, enhancement runner/fallback/parsing, launch confirmation paths, launch specs, plugin installation, and CLI behavior.
@@ -27,8 +31,8 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ### Documentation
 
-- Added `docs/LAYER.md` covering the automatic layer workflow, skip rules, verification status, scope, future uses, scaling limits, and side-by-side agent workflow.
-- Updated `docs/AGENT_INTEGRATION.md`, `docs/CLI.md`, `docs/USAGE.md`, `README.md`, and `ROADMAP.md` for the layer commands, plugins, and launch workflow.
+- Added `docs/LAYER.md` covering the automatic layer workflow, skip rules, verification status, scope, future uses, scaling limits, side-by-side agent workflow, team plan addon, device profile safety/merge rules, and host execution fallback.
+- Updated `docs/AGENT_INTEGRATION.md`, `docs/CLI.md`, `docs/USAGE.md`, `docs/PROMPT_ENGINE.md`, `README.md`, and `ROADMAP.md` for the layer commands, plugins, launch workflow, team plan addon, device profiles, and host fallback behavior.
 - Recorded the user-confirmed visual check of the local web UI in the Android browser on their physical Termux device.
 - Recorded a Linux headless Chromium 159 browser interaction pass for the local web UI: form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, and loopback-only requests.
 - Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs.

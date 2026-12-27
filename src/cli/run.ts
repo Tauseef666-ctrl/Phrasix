@@ -2,6 +2,7 @@ import { Command, CommanderError } from 'commander';
 import { registerCompileCommand } from './commands/compile.js';
 import { registerConfigCommand } from './commands/config.js';
 import { registerDoctorCommand } from './commands/doctor.js';
+import { registerDeviceCommand } from './commands/device.js';
 import { registerDomainsCommand } from './commands/domains.js';
 import { registerLaunchCommand } from './commands/launch.js';
 import { registerLayerCommand } from './commands/layer.js';
@@ -25,6 +26,7 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
 
   registerCompileCommand(program);
   registerDomainsCommand(program);
+  registerDeviceCommand(program);
   registerConfigCommand(program);
   registerDoctorCommand(program);
   registerServeCommand(program);

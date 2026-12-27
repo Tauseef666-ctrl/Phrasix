@@ -14,6 +14,10 @@ import { validateRenderedOutput } from '../../core/validator.js';
 import { renderDiagnostics } from '../../output/diagnostics.js';
 import { renderJson } from '../../output/json.js';
 import { renderMarkdown } from '../../output/markdown.js';
+import { loadProjectDeviceProfile, readDeviceProfileFileSync } from '../../team/device.js';
+import { DEFAULT_TEAM_CONFIG, type TeamConfig } from '../../team/schema.js';
+import { validateTeamOutputLength } from '../../team/team.js';
+import { readLayerState } from '../../layer/layer.js';
 import { parseMaxBytes, resolveInputText, writeOutputFile, writeStdout } from '../io.js';
 
 interface CompileCliOptions {
@@ -24,6 +28,8 @@ interface CompileCliOptions {
   output?: string;
   force?: boolean;
   maxBytes?: string;
+  team?: boolean;
+  device?: string;
 }
 
 function writeErr(message: string): void {
@@ -58,6 +64,8 @@ export function registerCompileCommand(program: Command): void {
     .option('-o, --output <file>', 'Write the prompt to a file')
     .option('--force', 'Overwrite the output file if it exists')
     .option('--max-bytes <bytes>', 'Maximum input size in bytes (default: 1 MiB)')
+    .option('--team', 'Generate a multi-role team plan with ownership and handoff contracts')
+    .option('--device <file>', 'Device profile JSON for team planning (see "phrasix device")')
     .action(async (text: string | undefined, options: CompileCliOptions) => {
       const config = await loadConfig();
       const level = parseLevel(options.level ?? config.level);
@@ -70,12 +78,33 @@ export function registerCompileCommand(program: Command): void {
         ...(maxBytes !== undefined ? { maxBytes } : {}),
       });
 
+      let team: TeamConfig | undefined;
+      if (options.team) {
+        let configured: TeamConfig;
+        try {
+          configured = (await readLayerState(process.cwd())).config.team;
+        } catch {
+          configured = DEFAULT_TEAM_CONFIG;
+        }
+        team = { ...configured, enabled: true };
+      }
+      const device = options.device
+        ? readDeviceProfileFileSync(options.device)
+        : team
+          ? loadProjectDeviceProfile(process.cwd())
+          : undefined;
       const { prompt, diagnostics } = runPipeline({
         input,
         level,
         ...(domain ? { domain } : {}),
+        ...(team ? { team } : {}),
+        ...(device ? { device } : {}),
       });
       const output = format === 'json' ? renderJson(prompt) : renderMarkdown(prompt);
+      if (prompt.team) {
+        const lengthError = validateTeamOutputLength(output, prompt.team);
+        if (lengthError) throw new ValidationError(lengthError);
+      }
       const validation = validateRenderedOutput(output, format);
       if (!validation.valid) {
         throw new ValidationError(

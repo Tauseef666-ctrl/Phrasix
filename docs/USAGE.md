@@ -103,11 +103,29 @@ phrasix layer install
 phrasix layer ask
 phrasix layer level simple   # simple (quick), standard, or advanced
 phrasix layer enhance on
+phrasix layer team on
 phrasix launch opencode "Build a portfolio website"
 phrasix layer on      # optional: apply automatically in-session
 phrasix layer off
 ```
 
-In `ask` mode, in-session plugins pass through until you launch through Phrasix and confirm the preview (enhanced, deterministic, original, or cancel). In `on` mode, eligible prompts are applied automatically. `layer enhance on` or `launch --enhance` runs the configured planner CLI agent and falls back to the deterministic prompt if planning fails.
+In `ask` mode, in-session plugins pass through until you launch through Phrasix and confirm the preview (enhanced, deterministic, original, or cancel). In `on` mode, eligible prompts are applied automatically. `layer enhance on` or `launch --enhance` runs the configured planner CLI agent and falls back to the deterministic prompt if planning fails. Team mode supersedes planner enhancement for that request.
 
 Freebuff has no verified prompt hook, so it remains manual/skill-based. See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, and the side-by-side workflow.
+
+## Team plan addon
+
+For larger requests, opt into a deterministic team plan with `--team` or `layer team on`:
+
+```sh
+phrasix compile "Build a full-stack portfolio website with React, Node.js, tests" --team --level advanced
+phrasix layer team on
+phrasix layer team off
+phrasix device --format json > .phrasix/device.json
+phrasix device --format json --report ai-report.json > .phrasix/device.json
+phrasix launch opencode "Build a full-stack portfolio website" --team --yes
+```
+
+The plan appends an orchestrator protocol, role charters, task graph, per-task write ownership with shared-file integration ownership, handoff contract, engineering specification, and definition of done. `quick` uses an implementer + verifier, `standard` adds an architect and parallel implementers when domains allow, and `advanced` adds a reviewer plus the most detailed spec. Team limits (`maxAgents`, `maxRounds`, `maxChars`) live in `.phrasix/layer.json`.
+
+`phrasix device` creates a safe allowlisted local profile with source and confidence. `--report` validates and merges a CLI-AI-collected report, redacting/rejecting usernames, hostnames, home paths, environment references, tokens, and credentials. With no profile, planning assumes sequential execution (1 active subagent). Host CLIs run subagents only where supported; otherwise the prompt directs sequential execution or manual handoff and never claims unsupported parallelism. See [`LAYER.md`](LAYER.md) for team details, ownership validation, device merge rules, and limits.

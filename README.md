@@ -22,6 +22,7 @@
 - [How it works](#how-it-works)
 - [Output levels](#output-levels)
 - [Automatic agent layer](#automatic-agent-layer)
+- [Team plan addon](#team-plan-addon)
 - [Quick start](#quick-start)
 - [Examples](#examples)
 - [Project structure](#project-structure)
@@ -38,6 +39,7 @@ Phrasix is a local-first prompt compiler. It turns ordinary human language into 
 | A deterministic prompt compiler and transformation CLI                | A chatbot, autonomous coding agent, model host, or OpenCode replacement    |
 | A reusable Agent Skill for supported coding agents                    | Something that builds websites, edits repositories, or runs shell commands |
 | An optional project-local prompt layer for OpenCode and Kilo Code     | A service that needs a database, Docker, cloud backend, or API key         |
+| Optional deterministic team-plan addon with roles and file ownership  | An autonomous multi-agent runtime or hosted orchestrator                   |
 | Markdown and JSON output with Quick, Standard, and Advanced levels    | An executor of the generated prompt                                        |
 | Offline by default: no paid API, account, telemetry, or network calls | A replacement for Freebuff's missing prompt hook                           |
 
@@ -91,6 +93,28 @@ phrasix layer off
 
 See [`docs/LAYER.md`](docs/LAYER.md) for setup, modes, enhancement, skip rules, scope, future uses, scaling notes, and the side-by-side workflow.
 
+## Team plan addon
+
+The optional `--team` addon compiles larger requests into an orchestrated team plan appended to the normal compiled prompt. It stays off by default; single-agent output is unchanged unless `--team` or `phrasix layer team on` is used.
+
+```sh
+phrasix compile "Build a full-stack portfolio website with React, Node.js, tests" --team --level advanced
+phrasix device --format json > .phrasix/device.json
+phrasix device --report ai-report.json --format json > .phrasix/device.json
+phrasix launch opencode "Build a full-stack portfolio website" --team --yes
+phrasix layer team on
+phrasix layer team off
+```
+
+The team plan includes orchestrator and subagent role charters, a dependency task graph, per-task write ownership (`owns`, `readOnly`, `forbidden`), shared-file ownership for the integration task, a structured handoff contract, engineering specification sections, and a definition of done. The deterministic validator rejects concurrent write overlap, ownership/forbidden conflicts, dependency cycles, unknown roles/dependencies, and role-budget overflow.
+
+- `quick` uses an implementer + verifier; `standard` adds an architect and parallel implementers when domains allow; `advanced` adds the full role set, reviewer, and the most detailed engineering specification.
+- Team limits live under `team` in `.phrasix/layer.json` (`maxAgents`, `maxRounds`, `maxChars`, defaults `5`, `1`, `60000`). `compile --team` and `launch --team` read those limits and `.phrasix/device.json` when present.
+- `phrasix device` prints a safe allowlisted local baseline with source and confidence. `--report` merges a CLI-AI-collected report after strict schema validation and redaction; unknown identity/credential fields are rejected, and usernames, hostnames, home paths, environment references, tokens, and credentials are removed or redacted. Without a device profile the plan assumes sequential execution (1 active subagent).
+- Host CLIs execute subagents only where they actually support them. Otherwise the prompt directs sequential execution in one session or manual handoff, and never claims unsupported parallelism. Phrasix generates the plan and protocol; it does not execute it. Host-native team execution is not yet verified.
+
+See [`docs/LAYER.md`](docs/LAYER.md) for the team configuration, device merge rules, ownership model, handoff schema, and verification status.
+
 ## Quick start
 
 Requirements: **Node.js 22.13 or newer** and **npm** (tested locally with Node.js 26.15.0).
@@ -118,7 +142,9 @@ phrasix compile "Build an application" --level advanced
 phrasix compile "Create a dashboard" --format json
 phrasix compile --input examples/idea.md --output prompt.md
 phrasix compile "Build a site" --max-bytes 4096
+phrasix compile "Build a full-stack website" --team --level advanced
 phrasix domains
+phrasix device --format json
 phrasix config
 phrasix doctor
 phrasix serve
@@ -126,6 +152,7 @@ phrasix layer status
 phrasix layer ask
 phrasix layer level simple
 phrasix layer enhance on
+phrasix layer team on
 phrasix launch opencode "Build a portfolio website"
 phrasix layer on
 phrasix layer off
@@ -178,6 +205,7 @@ Phrasix/
 │   ├── domains/        # 11 domain profiles + General fallback
 │   ├── layer/          # Shared project layer, launch specs, plugin installer
 │   ├── output/         # Markdown/JSON renderers and diagnostics formatter
+│   ├── team/           # Team plan compiler, ownership validator, device profile
 │   ├── web/            # Local-only HTTP server and browser UI
 │   └── identity.ts     # Provisional product name and version
 ├── integrations/
@@ -216,15 +244,16 @@ Implemented and verified in this repository:
 - 11 domain profiles plus a General Purpose fallback.
 - Quick, Standard, and Advanced output levels.
 - Markdown and JSON output.
-- CLI: `compile`, `domains`, `config`, `doctor`, `serve`, `layer`, `launch`, `--help`, `--version`.
+- CLI: `compile`, `domains`, `device`, `config`, `doctor`, `serve`, `layer`, `launch`, `--help`, `--version`.
 - File input/output, bounded stdin streaming, interactive input, EPIPE-safe output, predictable exit codes, safe overwrite protection.
 - Local web UI (`phrasix serve`): loopback-only server, browser form, Markdown/JSON output, separate diagnostics, capped input, verified by automated tests, a manual Linux smoke test, and a headless Chromium 159 interaction pass on Linux (form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, loopback-only requests).
 - Portable Agent Skill at `integrations/agent-skills/phrasix/SKILL.md`.
 - OpenCode skill discovery, loading, and invocation verified with OpenCode v2.5.1 via `opencode.json`, and skill loading verified on Termux with OpenCode v2.6.7.
 - Kilo Code skill discovery verified with `kilo 7.8.40`, `kilocode 7.10.0`, and Windows CI (`@kilocode/cli@7.10.0`).
 - Freebuff 0.2.39 import/scan discovered and parsed the skill; full in-session invocation requires a logged-in account and is not verified.
-- Optional agent layer: shared `.phrasix/layer.json` toggle, `phrasix layer on|off|status|install`, and `phrasix launch`. OpenCode v2.5.1 and Kilo 7.8.40/7.10.0 plugins verified with the real installed plugin to persist the compiled prompt when on and pass through when off (using an unavailable model; no model response was generated). Freebuff has no verified prompt hook.
-- Linux and Windows CI validation with Node.js 22 and 24 (119 tests on each, including 13 golden fixtures covering all 12 domains, identity sync tests, layer tests, and web UI server tests).
+- Optional agent layer: shared `.phrasix/layer.json` toggle, `phrasix layer on|off|ask|level|enhance|team|status|install`, and `phrasix launch`. OpenCode v2.5.1 and Kilo 7.8.40/7.10.0 plugins verified with the real installed plugin to persist the compiled prompt when on and pass through when off (using an unavailable model; no model response was generated). Freebuff has no verified prompt hook.
+- Optional team plan addon: deterministic role/task/ownership/handoff planning, `compile --team`, `launch --team`, `layer team on|off`, team marker skip rules, ownership/cycle validation, team length budget, `phrasix device` local baseline with merged AI reports, strict privacy redaction/rejection, and project device-profile loading. Covered by unit and CLI tests locally and in CI.
+- Linux and Windows CI validation with Node.js 22 and 24 (including 13 golden fixtures covering all 12 domains, identity sync tests, layer/team/device tests, and web UI server tests).
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
 - Physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), and local web server HTTP checks pass when cloned into `$HOME` (shared storage does not support symlinks). The user confirmed the local web UI works visually in the Android browser on their physical device.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked there by a Vitest/rolldown native-binding issue for `android x64`.
@@ -236,6 +265,7 @@ Not yet verified:
 
 - macOS runtime validation.
 - Full model execution with the OpenCode/Kilo layer plugins (hook and persisted prompt verified with an unavailable model).
+- Real-model team-plan execution inside OpenCode/Kilo, including host-native subagent dispatch where available and sequential fallback.
 - Freebuff end-to-end skill invocation (login required).
 - npm publication and public GitHub release.
 - Permanent brand, npm package, and CLI name.

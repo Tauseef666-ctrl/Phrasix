@@ -22,6 +22,8 @@ phrasix layer level simple
 phrasix layer level standard
 phrasix layer level advanced
 phrasix layer enhance on
+phrasix layer team on
+phrasix layer team off
 phrasix layer on
 phrasix layer off
 ```
@@ -36,7 +38,19 @@ Modes:
 
 The layer level is set per project with `layer level simple|standard|advanced` (`simple` is stored as `quick`). The optional planner enhancement (`layer enhance on` or `launch --enhance`) runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure. The OpenCode planner path was verified end-to-end with a real free model in an isolated temporary environment; Kilo real-model planner quality and plugin runs with a real model are not yet verified.
 
-See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, skip rules, verification details, and the side-by-side workflow.
+The optional team plan addon (`--team` or `layer team on`) appends an orchestrator protocol, role charters, dependency task graph, non-overlapping file ownership, shared-file integration ownership, handoff contract, engineering specification, and definition of done. `phrasix device` supplies a safe allowlisted local capability profile; `--report` merges a validated CLI-AI report with source/confidence and removes/rejects personal, environment, and credential data. Without a profile the plan assumes sequential execution.
+
+### Team plan execution in agents
+
+The team plan is a prompt and protocol, not an agent runtime. Phrasix never spawns subagents or enforces concurrency or file ownership at runtime.
+
+- Use host-native subagent/task tools only when the receiving host actually exposes and supports them. If it does not, execute the role prompts sequentially in one session or hand them off manually, retaining one handoff record per role.
+- Keep orchestrator shared-file integration separate from subagent writes, and require every handoff to include observed commands/results and unverified items.
+- Device limits and parallel-agent caps are advisory instructions to the host. Do not claim isolated subagents or parallel execution that was not observed.
+- OpenCode and Kilo receive the compiled team prompt through the existing prompt hooks like any other compiled prompt. Freebuff remains manual/skill-based.
+- Real-model team-plan execution and host-native subagent dispatch are **not yet verified**. Existing hook verification only proves the compiled prompt is persisted/rewritten; it does not prove a host runs the team plan.
+
+See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, team planning, device profiles, skip rules, verification details, and the side-by-side workflow.
 
 ## OpenCode — VERIFIED
 
@@ -94,6 +108,7 @@ If an agent cannot load the skill or plugin, run the CLI and paste the output:
 
 ```sh
 phrasix compile "<request>" --level standard --format markdown
+phrasix compile "<larger request>" --level advanced --team --format markdown
 ```
 
 ## Kilo Code — VERIFIED

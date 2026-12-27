@@ -27,10 +27,11 @@ Phrasix uses one deterministic, local prompt-compilation core shared by every in
    - User facts (`requirements`, `constraints`, `context`) stay separate from inferred items (`suggestedRequirements`, `suggestedConstraints`, `assumptions`, `deliverables`).
 5. **Compile** (`src/core/compiler.ts`, orchestrated by `src/core/pipeline.ts`)
    - Assembles the level-specific compiled prompt from the analyzed request and enrichment.
+   - When explicitly enabled, the optional team addon (`src/team/`) builds a deterministic team plan (role charters, ownership/task graph, handoff contract, device-aware limits, engineering specification) from the compiled prompt and attaches it as `team` / appends it to Markdown.
    - Warnings and clarification questions are returned as diagnostics, not embedded in the prompt.
 6. **Validate** (`src/core/validator.ts`)
-   - Runtime Zod schema validation of the compiled prompt.
-   - Invariants: non-empty goal, goal preserves original wording, no empty/duplicate list items.
+   - Runtime Zod schema validation of the compiled prompt and optional team plan.
+   - Invariants: non-empty goal, goal preserves original wording, no empty/duplicate list items. Team invariants: unique role/task IDs, orchestrator present, no dependency cycles, known dependencies/roles, non-overlapping concurrent write paths, owned paths do not match forbidden paths, role count within budget.
    - Rendered output validation: JSON parses and matches the schema; Markdown includes the Goal section.
 7. **Serialize** (`src/output/markdown.ts`, `src/output/json.ts`)
    - Markdown and JSON render the same compiled prompt object.
@@ -56,6 +57,10 @@ Questions come from domain rules and are asked only when key terms are missing f
 - `goal` is derived from the original text and validated to appear in it.
 - Named technologies and constraints are preserved in extracted items.
 - Domain enrichment never gets promoted into the user's explicit requirement list.
+
+## Optional team plan
+
+Team mode is off by default and never changes single-agent output when off. When enabled, the same deterministic prompt is extended with an orchestrated plan rather than replaced. Device profiles are validated allowlisted inputs; if absent, the plan assumes sequential execution. Phrasix only compiles the team plan and protocol — it does not execute roles, spawn subagents, or enforce ownership/concurrency at runtime. See [`LAYER.md`](LAYER.md) for configuration, device privacy rules, and host fallback behavior.
 
 ## Limitations
 

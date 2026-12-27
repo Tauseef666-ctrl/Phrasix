@@ -1,5 +1,6 @@
 import { CompiledPromptSchema, type CompiledPrompt, type OutputFormat } from './schema.js';
 import { normalizeForMatch } from './text.js';
+import { validateTeamPlan } from '../team/validate.js';
 
 export interface ValidationResult {
   valid: boolean;
@@ -49,6 +50,12 @@ export function validatePrompt(value: unknown): ValidationResult {
     const normalized = list.map((item) => item.toLowerCase());
     if (new Set(normalized).size !== normalized.length) {
       errors.push(`${field}: must not contain duplicates`);
+    }
+  }
+
+  if (prompt.team) {
+    for (const error of validateTeamPlan(prompt.team)) {
+      errors.push(`team: ${error}`);
     }
   }
 

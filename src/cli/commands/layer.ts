@@ -11,7 +11,7 @@ interface LayerCommandOptions {
 }
 
 const USAGE =
-  'Usage: phrasix layer on|off|ask|level <simple|standard|advanced>|status|install|enhance <on|off> [--force]';
+  'Usage: phrasix layer on|off|ask|level <simple|standard|advanced>|team <on|off>|status|install|enhance <on|off> [--force]';
 
 const LAYER_LEVEL_ALIASES: Record<string, Level> = {
   simple: 'quick',
@@ -24,12 +24,12 @@ export function registerLayerCommand(program: Command): void {
   program
     .command('layer')
     .description(
-      'Control the shared project prompt layer: on, off, ask, level, status, enhance, or install',
+      'Control the shared project prompt layer: on, off, ask, level, team, status, enhance, or install',
     )
-    .argument('[action]', 'on, off, ask, level, status, install, or enhance', 'status')
+    .argument('[action]', 'on, off, ask, level, team, status, install, or enhance', 'status')
     .argument(
       '[value]',
-      'on/off when action is enhance; simple/standard/advanced when action is level',
+      'on/off when action is enhance or team; simple/standard/advanced when action is level',
     )
     .option('--force', 'Overwrite existing layer integration files')
     .action(async (action: string, value: string | undefined, options: LayerCommandOptions) => {
@@ -60,6 +60,19 @@ export function registerLayerCommand(program: Command): void {
         );
         return;
       }
+      if (normalized === 'team') {
+        const enabledValue = value?.trim().toLowerCase();
+        if (enabledValue !== 'on' && enabledValue !== 'off') {
+          throw new InputError(USAGE);
+        }
+        const state = await writeLayerConfig(process.cwd(), {
+          team: { enabled: enabledValue === 'on' },
+        });
+        await writeStdout(
+          `Phrasix team mode ${enabledValue === 'on' ? 'enabled' : 'disabled'} in ${state.file}\n`,
+        );
+        return;
+      }
       if (normalized === 'level') {
         const requested = value?.trim().toLowerCase();
         const level = requested ? LAYER_LEVEL_ALIASES[requested] : undefined;
@@ -77,7 +90,7 @@ export function registerLayerCommand(program: Command): void {
         const domain = config.domain ? `, domain=${config.domain}` : '';
         const source = state.exists ? state.file : `${state.file} (default, not created)`;
         await writeStdout(
-          `Phrasix layer: ${config.mode} (level=${config.level}${domain}, enhance=${config.enhance.enabled ? 'on' : 'off'}, planner=${config.enhance.agent}/${config.enhance.agentMode}, timeoutMs=${config.enhance.timeoutMs}, maxChars=${config.enhance.maxChars}) ${source}\n`,
+          `Phrasix layer: ${config.mode} (level=${config.level}${domain}, enhance=${config.enhance.enabled ? 'on' : 'off'}, planner=${config.enhance.agent}/${config.enhance.agentMode}, timeoutMs=${config.enhance.timeoutMs}, maxChars=${config.enhance.maxChars}, team=${config.team.enabled ? 'on' : 'off'}, teamMaxAgents=${config.team.maxAgents}, teamMaxRounds=${config.team.maxRounds}, teamMaxChars=${config.team.maxChars}) ${source}\n`,
         );
         return;
       }

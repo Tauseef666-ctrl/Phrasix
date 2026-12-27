@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InputError } from '../src/core/errors.js';
+import { DEFAULT_TEAM_CONFIG, TEAM_MARKER } from '../src/team/schema.js';
 import {
   applyLayer,
   DEFAULT_ENHANCE_CONFIG,
@@ -103,6 +104,7 @@ describe('layer config', () => {
       mode: 'off',
       level: 'standard',
       enhance: DEFAULT_ENHANCE_CONFIG,
+      team: DEFAULT_TEAM_CONFIG,
     });
     expect(state.file).toBe(path.join(workDir, '.phrasix', 'layer.json'));
   });
@@ -171,6 +173,7 @@ describe('layer config', () => {
       level: 'standard',
       domain: 'web',
       enhance: DEFAULT_ENHANCE_CONFIG,
+      team: DEFAULT_TEAM_CONFIG,
     });
 
     await writeLayerConfig(child, { mode: 'ask' });
@@ -204,6 +207,7 @@ describe('layer skip rules', () => {
     ['!ls', 'command'],
     ['# Compiled Prompt\n\n## Goal\n\nBuild a site', 'already-compiled'],
     [`${ENHANCED_MARKER}\n\n# Goal\n\nBuild a site`, 'already-compiled'],
+    [`${TEAM_MARKER}\n\n# Compiled Prompt\n\n## Goal\n\nBuild a site`, 'already-compiled'],
     ['Build a site\n```ts\nconsole.log(1)\n```', 'contains-code'],
     ['yes', 'trivial'],
     ['OK!', 'trivial'],
@@ -221,6 +225,45 @@ describe('layer skip rules', () => {
 });
 
 describe('applyLayer', () => {
+  it('stores team config only when non-default and preserves it across toggles', async () => {
+    const enabled = await writeLayerConfig(workDir, {
+      mode: 'ask',
+      team: { enabled: true, maxAgents: 3, maxChars: 45_000 },
+    });
+    expect(enabled.config.team).toEqual({
+      enabled: true,
+      maxAgents: 3,
+      maxRounds: 1,
+      maxChars: 45_000,
+    });
+    expect(JSON.parse(readFileSync(enabled.file, 'utf8'))).toMatchObject({
+      mode: 'ask',
+      team: { enabled: true, maxAgents: 3, maxRounds: 1, maxChars: 45_000 },
+    });
+
+    const off = await writeLayerConfig(workDir, { mode: 'on' });
+    expect(off.config.team.enabled).toBe(true);
+    expect(JSON.parse(readFileSync(off.file, 'utf8')).team.enabled).toBe(true);
+
+    const reset = await writeLayerConfig(workDir, {
+      team: { enabled: false, maxAgents: 5, maxChars: 60_000 },
+    });
+    expect(reset.config.team).toEqual(DEFAULT_TEAM_CONFIG);
+    expect(JSON.parse(readFileSync(reset.file, 'utf8'))).not.toHaveProperty('team');
+  });
+
+  it('compiles team mode plans in applyLayer and skips planner enhancement', async () => {
+    await writeLayerConfig(workDir, { mode: 'on', team: { enabled: true } });
+    const result = await applyLayer('Build a full-stack portfolio website with tests', workDir);
+    expect(result.action).toBe('compiled');
+    if (result.action !== 'compiled') return;
+    expect(result.team).toBe(true);
+    expect(result.enhanced).toBe(false);
+    expect(result.text).toContain(TEAM_MARKER);
+    expect(result.text).toContain('## Team Orchestration Plan');
+    expect(result.enhancementError).toBeUndefined();
+  });
+
   it('passes through when the layer is off', async () => {
     const result = await applyLayer('Build a portfolio website', workDir);
     expect(result).toEqual({
@@ -647,6 +690,32 @@ describe('layer CLI', () => {
     expect(invalid.stderr).toContain('Usage: phrasix layer');
   });
 
+  it('toggles team mode and reports team settings', () => {
+    const on = runCli(['layer', 'team', 'on']);
+    expect(on.status).toBe(0);
+    expect(on.stdout).toContain('Phrasix team mode enabled');
+    expect(
+      JSON.parse(readFileSync(path.join(workDir, '.phrasix', 'layer.json'), 'utf8')),
+    ).toMatchObject({
+      team: { enabled: true, maxAgents: 5, maxRounds: 1, maxChars: 60000 },
+    });
+    const statusOn = runCli(['layer', 'status']);
+    expect(statusOn.stdout).toContain('team=on');
+    expect(statusOn.stdout).toContain('teamMaxAgents=5');
+
+    const off = runCli(['layer', 'team', 'off']);
+    expect(off.status).toBe(0);
+    expect(off.stdout).toContain('Phrasix team mode disabled');
+    expect(
+      JSON.parse(readFileSync(path.join(workDir, '.phrasix', 'layer.json'), 'utf8')),
+    ).not.toHaveProperty('team');
+    expect(runCli(['layer', 'status']).stdout).toContain('team=off');
+
+    const invalid = runCli(['layer', 'team', 'maybe']);
+    expect(invalid.status).toBe(2);
+    expect(invalid.stderr).toContain('Usage: phrasix layer');
+  });
+
   it('installs integrations and warns when phrasix is not resolvable', () => {
     const first = runCli(['layer', 'install']);
     expect(first.status).toBe(0);
@@ -769,6 +838,36 @@ exit 0
       expect(fallback.status).toBe(0);
       expect(fallback.stderr).toContain('Phrasix enhancement fallback');
       expect(readFileSync(failing.targetLog, 'utf8')).toContain('# Compiled Prompt');
+    },
+  );
+
+  it.skipIf(process.platform === 'win32')(
+    'previews and launches a team plan with --team and --yes',
+    () => {
+      const stub = makeStub(`#!/bin/sh
+printf '%s' "$2" > "$PHRASIX_TEST_TARGET_LOG"
+exit 0
+`);
+      const env = stubEnv(stub.binDir, stub.targetLog, stub.plannerEnvLog);
+      const request =
+        'Build a full-stack portfolio website with React frontend, Node.js REST API, authentication, and tests.';
+
+      const previewed = runCli(['launch', 'opencode', request, '--team'], workDir, {
+        env,
+        input: 'd\n',
+      });
+      expect(previewed.status).toBe(0);
+      expect(previewed.stderr).toContain('Deterministic Phrasix prompt');
+      expect(previewed.stderr).toContain('Team Orchestration Plan');
+      const deterministic = readFileSync(stub.targetLog, 'utf8');
+      expect(deterministic).toContain(TEAM_MARKER);
+      expect(deterministic).toContain('Task Graph and File Ownership');
+      expect(deterministic).toContain('Handoff Contract');
+
+      const yes = runCli(['launch', 'opencode', request, '--team', '--yes'], workDir, { env });
+      expect(yes.status).toBe(0);
+      expect(yes.stderr).not.toContain('Apply a Phrasix prompt');
+      expect(readFileSync(stub.targetLog, 'utf8')).toContain('Team Orchestration Plan');
     },
   );
 

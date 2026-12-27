@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DomainIdSchema } from '../domains/ids.js';
+import { DeviceProfileSchema, TeamOptionsSchema, TeamPlanSchema } from '../team/schema.js';
 
 export const LEVELS = ['quick', 'standard', 'advanced'] as const;
 export const LevelSchema = z.enum(LEVELS);
@@ -13,6 +14,8 @@ export const CompileRequestSchema = z.object({
   input: z.string().trim().min(1, 'Input must not be empty.'),
   level: LevelSchema.default('standard'),
   domain: z.string().trim().min(1).optional(),
+  team: TeamOptionsSchema.optional(),
+  device: DeviceProfileSchema.optional(),
 });
 
 export type CompileRequest = z.input<typeof CompileRequestSchema>;
@@ -35,6 +38,7 @@ export const CompiledPromptSchema = z.object({
   edgeCases: z.array(z.string()),
   acceptanceCriteria: z.array(z.string()),
   validation: z.array(z.string()),
+  team: TeamPlanSchema.optional(),
 });
 
 export type CompiledPrompt = z.infer<typeof CompiledPromptSchema>;

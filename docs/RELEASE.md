@@ -11,6 +11,7 @@ Status: **not yet published**. This document is the checklist for the first publ
 - [ ] Complete Freebuff end-to-end skill invocation with a logged-in account (discovery is verified; in-session invocation is not).
 - [ ] Run the OpenCode and Kilo layer plugins with a real model provider. Hook execution and persisted compiled prompts were verified with an unavailable model; no model response was generated.
 - [ ] Verify Kilo planner enhancement with a real model provider and run the layer plugins with a real model. OpenCode planner enhancement was verified end-to-end with `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment; Kilo real-model planning and real-model plugin sessions remain unverified.
+- [ ] Verify real-model team-plan execution inside OpenCode/Kilo, including host-native subagent dispatch where supported and sequential/manual fallback otherwise. Deterministic team plans, ownership validation, device profiles, and prompt delivery are locally tested; Phrasix does not run or enforce subagents.
 
 ## Pre-release verification
 
@@ -32,7 +33,11 @@ Status: **not yet published**. This document is the checklist for the first publ
    ./node_modules/.bin/phrasix --version
    ./node_modules/.bin/phrasix doctor
    ./node_modules/.bin/phrasix compile "Build a portfolio website" --level quick
+   ./node_modules/.bin/phrasix compile "Build a portfolio website" --team --level quick
+   ./node_modules/.bin/phrasix device --format json
    ./node_modules/.bin/phrasix layer status
+   ./node_modules/.bin/phrasix layer team on
+   ./node_modules/.bin/phrasix layer team off
    ./node_modules/.bin/phrasix layer install
    test -f .opencode/plugins/phrasix-layer.ts
    test -f .kilo/plugin/phrasix-layer.ts

@@ -1,5 +1,7 @@
 import type { CompiledPrompt } from '../core/schema.js';
 import { getDomainProfile } from '../domains/registry.js';
+import { renderTeamMarkdown } from '../team/render.js';
+import { TEAM_MARKER } from '../team/schema.js';
 
 function section(title: string, items: string[]): string[] {
   if (items.length === 0) return [];
@@ -8,7 +10,9 @@ function section(title: string, items: string[]): string[] {
 
 export function renderMarkdown(prompt: CompiledPrompt): string {
   const profile = getDomainProfile(prompt.domain);
-  const lines: string[] = ['# Compiled Prompt', ''];
+  const lines: string[] = prompt.team
+    ? [TEAM_MARKER, '', '# Compiled Prompt', '']
+    : ['# Compiled Prompt', ''];
   lines.push(`- **Domain:** ${profile.label} (${prompt.domain})`);
   lines.push(`- **Level:** ${prompt.level}`);
   if (prompt.relatedDomains.length > 0) {
@@ -29,6 +33,10 @@ export function renderMarkdown(prompt: CompiledPrompt): string {
   lines.push(...section('Acceptance Criteria', prompt.acceptanceCriteria));
   lines.push(...section('Validation', prompt.validation));
   lines.push(...section('Assumptions (adjust if incorrect)', prompt.assumptions));
+
+  if (prompt.team) {
+    lines.push(...renderTeamMarkdown(prompt.team));
+  }
 
   return `${lines.join('\n').trimEnd()}\n`;
 }

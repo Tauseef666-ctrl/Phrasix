@@ -10,10 +10,13 @@ import {
 import { enhancePrompt } from '../../layer/enhance.js';
 import { buildLaunchSpec, parseLaunchAgent } from '../../layer/launch.js';
 import { InputError, IoError, ProcessExitError } from '../../core/errors.js';
+import { loadProjectDeviceProfile, readDeviceProfileFileSync } from '../../team/device.js';
 
 interface LaunchCommandOptions {
   enhance?: boolean;
   yes?: boolean;
+  team?: boolean;
+  device?: string;
 }
 
 type LaunchChoice = 'enhanced' | 'deterministic' | 'original' | 'cancel';
@@ -77,7 +80,7 @@ async function resolveLaunchPrompt(
   options: LaunchCommandOptions,
 ): Promise<{ text: string } | { cancelled: true }> {
   let mode = config.mode;
-  if (mode === 'off' && options.enhance) mode = 'ask';
+  if (mode === 'off' && (options.enhance || options.team)) mode = 'ask';
   if (mode === 'off') {
     process.stderr.write(
       'Phrasix layer passthrough (disabled); launching with the original request.\n',
@@ -93,9 +96,22 @@ async function resolveLaunchPrompt(
     return { text: request };
   }
 
+  const device = options.device
+    ? readDeviceProfileFileSync(options.device)
+    : options.team || config.team.enabled
+      ? loadProjectDeviceProfile(cwd)
+      : undefined;
+  const teamEnabled = Boolean(options.team) || config.team.enabled;
+
   let deterministic: string;
+  let isTeam: boolean;
   try {
-    deterministic = compileLayerPrompt(request, config).text;
+    const compiled = compileLayerPrompt(request, config, {
+      team: teamEnabled,
+      ...(device ? { device } : {}),
+    });
+    deterministic = compiled.text;
+    isTeam = compiled.team;
   } catch {
     process.stderr.write(
       'Phrasix layer passthrough (compile-error); launching with the original request.\n',
@@ -103,7 +119,12 @@ async function resolveLaunchPrompt(
     return { text: request };
   }
 
-  const wantsEnhance = Boolean(options.enhance) || config.enhance.enabled;
+  const wantsEnhance = (Boolean(options.enhance) || config.enhance.enabled) && !isTeam;
+  if ((Boolean(options.enhance) || config.enhance.enabled) && isTeam) {
+    process.stderr.write(
+      'Team plan selected; deterministic team prompt will be used instead of planner enhancement.\n',
+    );
+  }
   let enhanced: string | undefined;
   if (wantsEnhance) {
     process.stderr.write(
@@ -144,6 +165,8 @@ export function registerLaunchCommand(program: Command): void {
     .argument('<agent>', 'Agent to open: opencode, kilo, or freebuff')
     .argument('<request...>', 'Natural-language request')
     .option('--enhance', 'Use the planner agent to define a detailed prompt for this launch')
+    .option('--team', 'Generate a multi-role team plan with ownership and handoff contracts')
+    .option('--device <file>', 'Device profile JSON for team planning (see "phrasix device")')
     .option('--yes', 'Skip confirmation and use the Phrasix prompt')
     .action(async (agentArg: string, requestParts: string[], options: LaunchCommandOptions) => {
       const agent = parseLaunchAgent(agentArg);

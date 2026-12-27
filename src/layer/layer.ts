@@ -6,13 +6,25 @@ import { DomainIdSchema, type DomainId } from '../domains/ids.js';
 import { LevelSchema, type Level } from '../core/schema.js';
 import { runPipeline } from '../core/pipeline.js';
 import { renderMarkdown } from '../output/markdown.js';
-import { InputError, IoError } from '../core/errors.js';
+import { InputError, IoError, ValidationError } from '../core/errors.js';
 import {
   ENHANCE_AGENTS,
   ENHANCED_MARKER,
   enhancePrompt,
   type EnhancementResult,
 } from './enhance.js';
+import {
+  DEFAULT_TEAM_CONFIG,
+  TEAM_MARKER,
+  TeamConfigSchema,
+  type DeviceProfile,
+  type TeamConfig,
+} from '../team/schema.js';
+import { loadProjectDeviceProfile } from '../team/device.js';
+import { validateTeamOutputLength } from '../team/team.js';
+
+export { DEFAULT_TEAM_CONFIG, TeamConfigSchema };
+export type { TeamConfig };
 
 export const LAYER_DIR = '.phrasix';
 export const LAYER_FILE = 'layer.json';
@@ -53,6 +65,7 @@ const RawLayerConfigSchema = z
     level: LayerLevelSchema.default('standard'),
     domain: DomainIdSchema.optional(),
     enhance: EnhanceConfigSchema.optional(),
+    team: TeamConfigSchema.optional(),
   })
   .strict();
 
@@ -62,6 +75,7 @@ export const LayerConfigSchema = z
     level: LayerLevelSchema,
     domain: DomainIdSchema.optional(),
     enhance: EnhanceConfigSchema,
+    team: TeamConfigSchema,
   })
   .strict();
 
@@ -71,6 +85,7 @@ export const DEFAULT_LAYER_CONFIG: LayerConfig = {
   mode: 'off',
   level: 'standard',
   enhance: DEFAULT_ENHANCE_CONFIG,
+  team: DEFAULT_TEAM_CONFIG,
 };
 
 export interface LayerState {
@@ -99,6 +114,7 @@ export type LayerApplication =
       domain: DomainId;
       level: Level;
       enhanced: boolean;
+      team: boolean;
       enhancementError?: string;
     }
   | { action: 'passthrough'; text: string; reason: LayerPassthroughReason };
@@ -109,6 +125,7 @@ export interface LayerConfigPatch {
   level?: Level;
   domain?: DomainId;
   enhance?: Partial<EnhanceConfig>;
+  team?: Partial<TeamConfig>;
 }
 
 const TRIVIAL_MESSAGES = new Set([
@@ -150,6 +167,7 @@ function defaultLayerConfig(): LayerConfig {
     mode: DEFAULT_LAYER_CONFIG.mode,
     level: DEFAULT_LAYER_CONFIG.level,
     enhance: { ...DEFAULT_ENHANCE_CONFIG },
+    team: { ...DEFAULT_TEAM_CONFIG },
   };
 }
 
@@ -160,7 +178,17 @@ function normalizeLayerConfig(raw: z.output<typeof RawLayerConfigSchema>): Layer
     level: raw.level,
     ...(raw.domain ? { domain: raw.domain } : {}),
     enhance: { ...DEFAULT_ENHANCE_CONFIG, ...(raw.enhance ?? {}) },
+    team: { ...DEFAULT_TEAM_CONFIG, ...(raw.team ?? {}) },
   };
+}
+
+function isDefaultTeamConfig(team: TeamConfig): boolean {
+  return (
+    team.enabled === DEFAULT_TEAM_CONFIG.enabled &&
+    team.maxAgents === DEFAULT_TEAM_CONFIG.maxAgents &&
+    team.maxRounds === DEFAULT_TEAM_CONFIG.maxRounds &&
+    team.maxChars === DEFAULT_TEAM_CONFIG.maxChars
+  );
 }
 
 export function getLayerFilePath(cwd: string = process.cwd()): string {
@@ -214,6 +242,7 @@ export async function writeLayerConfig(cwd: string, patch: LayerConfigPatch): Pr
     level: patch.level ?? current.config.level,
     domain: 'domain' in patch ? patch.domain : current.config.domain,
     enhance: { ...current.config.enhance, ...(patch.enhance ?? {}) },
+    team: { ...current.config.team, ...(patch.team ?? {}) },
   };
   if (merged.domain === undefined) delete merged.domain;
   const parsed = LayerConfigSchema.safeParse(merged);
@@ -228,6 +257,7 @@ export async function writeLayerConfig(cwd: string, patch: LayerConfigPatch): Pr
     enhance: parsed.data.enhance,
   };
   if (parsed.data.domain) stored.domain = parsed.data.domain;
+  if (!isDefaultTeamConfig(parsed.data.team)) stored.team = parsed.data.team;
   try {
     await mkdir(path.dirname(current.file), { recursive: true });
     await writeFile(current.file, `${JSON.stringify(stored, null, 2)}\n`, 'utf8');
@@ -243,7 +273,11 @@ export function skipReasonForInput(input: string): LayerPassthroughReason | unde
   const trimmed = input.trim();
   if (!trimmed) return 'empty';
   if (trimmed.startsWith('/') || trimmed.startsWith('!')) return 'command';
-  if (trimmed.startsWith('# Compiled Prompt') || trimmed.startsWith(ENHANCED_MARKER)) {
+  if (
+    trimmed.startsWith('# Compiled Prompt') ||
+    trimmed.startsWith(ENHANCED_MARKER) ||
+    trimmed.startsWith(TEAM_MARKER)
+  ) {
     return 'already-compiled';
   }
   if (trimmed.includes('```')) return 'contains-code';
@@ -259,19 +293,34 @@ export function skipReasonForInput(input: string): LayerPassthroughReason | unde
   return undefined;
 }
 
+export interface LayerCompileOptions {
+  device?: DeviceProfile;
+  team?: boolean;
+}
+
 export function compileLayerPrompt(
   input: string,
   config: LayerConfig,
-): { text: string; domain: DomainId; level: Level } {
+  options: LayerCompileOptions = {},
+): { text: string; domain: DomainId; level: Level; team: boolean } {
+  const teamEnabled = options.team ?? config.team.enabled;
   const { prompt } = runPipeline({
     input: input.trim(),
     level: config.level,
     ...(config.domain ? { domain: config.domain } : {}),
+    ...(teamEnabled ? { team: { ...config.team, enabled: true } } : {}),
+    ...(options.device ? { device: options.device } : {}),
   });
+  const text = renderMarkdown(prompt);
+  if (prompt.team) {
+    const lengthError = validateTeamOutputLength(text, prompt.team);
+    if (lengthError) throw new ValidationError(lengthError);
+  }
   return {
-    text: renderMarkdown(prompt),
+    text,
     domain: prompt.domain,
     level: prompt.level,
+    team: Boolean(prompt.team),
   };
 }
 
@@ -302,8 +351,11 @@ export async function applyLayer(
   }
 
   try {
-    const compiled = compileLayerPrompt(input, state.config);
-    if (!state.config.enhance.enabled) {
+    const device = state.config.team.enabled ? loadProjectDeviceProfile(cwd) : undefined;
+    const compiled = compileLayerPrompt(input, state.config, {
+      ...(device ? { device } : {}),
+    });
+    if (!state.config.enhance.enabled || compiled.team) {
       return { action: 'compiled', ...compiled, enhanced: false };
     }
     const enhanced: EnhancementResult = await enhancePrompt(
@@ -319,6 +371,7 @@ export async function applyLayer(
         domain: compiled.domain,
         level: compiled.level,
         enhanced: true,
+        team: false,
       };
     }
     return {

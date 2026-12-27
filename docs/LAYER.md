@@ -1,6 +1,6 @@
 # Automatic Agent Layer
 
-Status: **implemented** for OpenCode and Kilo Code; Freebuff has no verified prompt hook. The deterministic layer and confirmation flow are verified with unit/CLI tests and stub executables. OpenCode/Kilo hook behavior was verified with the real installed plugins using an unavailable model. Planner enhancement was verified with the real OpenCode CLI and `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment. Real-model execution with the layer plugins and Kilo planner quality are not yet verified.
+Status: **implemented** for OpenCode and Kilo Code; Freebuff has no verified prompt hook. The deterministic layer, confirmation flow, team-plan addon, ownership validator, and safe device profile are verified with unit/CLI tests and stub executables. OpenCode/Kilo hook behavior was verified with the real installed plugins using an unavailable model. Planner enhancement was verified with the real OpenCode CLI and `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment. Real-model execution with the layer plugins, Kilo planner quality, and host-native subagent execution of team plans are not yet verified.
 
 The optional layer turns ordinary requests into compiled prompts before they reach a coding agent. It is opt-in per project, off by default, and shared by every agent that uses the same project folder. An optional planner stage can define a more detailed prompt before launch, with explicit confirmation in `ask` mode.
 
@@ -9,7 +9,7 @@ The optional layer turns ordinary requests into compiled prompts before they rea
 1. `phrasix layer install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project.
 2. `phrasix layer on`, `phrasix layer ask`, or `phrasix layer off` writes `.phrasix/layer.json`.
 3. When you send a prompt in OpenCode or Kilo, the plugin calls `applyLayer()` from `phrasix/layer`.
-4. In `on` mode, eligible requests are replaced with the compiled Markdown prompt (or an enhanced prompt when enhancement is enabled). Skipped requests pass through unchanged.
+4. In `on` mode, eligible requests are replaced with the compiled Markdown prompt (or an enhanced prompt when enhancement is enabled). When team mode is also enabled, the compiled prompt includes the deterministic team orchestration plan; team plans supersede planner enhancement for that request. Skipped requests pass through unchanged.
 5. In `ask` mode, in-session hooks pass through because they have no verified safe confirmation UI. Use `phrasix launch` to preview the prompt and confirm enhanced, deterministic, original, or cancel.
 6. `phrasix layer off` disables the layer for every agent in the project.
 
@@ -56,6 +56,12 @@ The toggle lives in `.phrasix/layer.json` at the project root. The CLI searches 
     "agentMode": "plan",
     "timeoutMs": 120000,
     "maxChars": 12000
+  },
+  "team": {
+    "enabled": false,
+    "maxAgents": 5,
+    "maxRounds": 1,
+    "maxChars": 60000
   }
 }
 ```
@@ -68,6 +74,12 @@ The toggle lives in `.phrasix/layer.json` at the project root. The CLI searches 
 - `enhance.agentMode` — planner agent name; defaults to `plan`.
 - `enhance.timeoutMs` — planner timeout in milliseconds; defaults to `120000`.
 - `enhance.maxChars` — maximum accepted planner output characters; defaults to `12000`.
+- `team.enabled` — enable deterministic team plans for layer compilations and launches; defaults to `false`.
+- `team.maxAgents` — maximum subagent roles (excluding the orchestrator); `2`–`8`, defaults to `5`.
+- `team.maxRounds` — maximum corrective rounds allowed by the orchestration protocol; `1`–`3`, defaults to `1`.
+- `team.maxChars` — maximum rendered team prompt characters; defaults to `60000`. Exceeding it fails validation (and safely falls back to passthrough/compile-error in layer hooks and launch).
+
+Team settings are omitted from the stored file while they equal the defaults and preserved when toggling modes, levels, or enhancement.
 
 Legacy configs with `"enabled": true` or `"enabled": false` are still read as `mode: "on"` or `mode: "off"`. New writes store `mode`. If both are present, `mode` wins.
 
@@ -88,12 +100,14 @@ phrasix layer level standard
 phrasix layer level advanced
 phrasix layer enhance on
 phrasix layer enhance off
+phrasix layer team on
+phrasix layer team off
 phrasix layer status
 phrasix layer install
 phrasix layer install --force
 ```
 
-`layer on|off|ask` preserve `level`, `domain`, and enhancement settings. `layer level <simple|standard|advanced>` sets the prompt level (`simple` is stored as `quick`, and `quick` is also accepted) and preserves all other settings. `layer enhance on|off` preserves the mode. Edit `.phrasix/layer.json` directly to change `domain`, planner agent, timeout, or character limit.
+`layer on|off|ask` preserve `level`, `domain`, enhancement, and team settings. `layer level <simple|standard|advanced>` sets the prompt level (`simple` is stored as `quick`, and `quick` is also accepted) and preserves all other settings. `layer enhance on|off` and `layer team on|off` preserve the current mode and each other's settings. Team mode still follows the layer `mode`: `off` passes through, `ask` relies on `launch` confirmation, and `on` applies automatically in plugins and launches. Edit `.phrasix/layer.json` directly to change `domain`, planner agent, timeout, character limit, or team limits.
 
 ## Optional prompt enhancement
 
@@ -112,6 +126,71 @@ When enabled:
 
 The planner child process receives `PHRASIX_LAYER_DISABLE=1` to prevent recursive layer/planner application; Kilo also receives `KILO_DISABLE_MODELS_FETCH=1`. Planning uses whatever model/provider the planner CLI is configured with; Phrasix does not call a model API itself. Planner output is previewed in `ask` mode before use. Automated tests use an injected runner and stub executables. The planner invocation was also checked with the real installed OpenCode **v2.5.1** and Kilo **7.8.40** binaries in isolated temporary homes against a local mock OpenAI-compatible server; both returned an accepted enhanced prompt. A real-model end-to-end `phrasix launch opencode --enhance` run in an isolated temporary environment using the OpenCode CLI with `opencode/deepseek-v4.1-flash-free` produced a previewed, confirmed enhanced prompt that preserved the requested stack and labeled assumptions. Kilo planner quality with a real model is not yet evaluated.
 
+## Team plan addon
+
+Team planning is an explicit, opt-in extension that compiles larger requests into an orchestrator + subagent plan. It never executes the plan or spawns agents itself. The deterministic compiler validates ownership and task-graph invariants, and the generated prompt tells the receiving AI how to run the work and when to fall back.
+
+Enable it in a project with `phrasix layer team on` (plus `phrasix layer on`/`ask`) or per invocation with `phrasix compile ... --team` / `phrasix launch ... --team`.
+
+### What the team plan contains
+
+The normal compiled prompt is followed by `## Team Orchestration Plan` (Markdown) or a validated `team` object (JSON), including:
+
+- Execution model and device-aware limits (source, confidence, platform, cores, memory, GPU/context window when reported, recommended/maximum parallel subagents).
+- Orchestrator protocol: read requirements, check device limits, confirm architecture, dispatch bounded work, enforce ownership, review handoffs, integrate shared files, verify, review, bound retries, stop on conflicts, report verified facts.
+- Role charters for the orchestrator plus the level-appropriate subagent roles: mission, responsibilities, inputs, outputs, and constraints.
+- Task graph with dependencies, per-task `owns`, `readOnly`, and `forbidden` path patterns, deliverables, and acceptance criteria. Shared files (`package.json`, lockfiles, shared config, `README.md`) are owned only by the orchestrator integration task.
+- Handoff contract in JSON requiring `taskId`, `roleId`, `status`, `summary`, `filesChanged`, `commandsRun`, `testResults`, `assumptions`, `blockers`, `risks`, and `nextStep`; untested or skipped work must be marked unverified.
+- Engineering specification covering architecture/boundaries, implementation standards, contracts/state, security/privacy, performance/device/context limits, accessibility/usability, testing/verification, failure handling/recovery, and delivery/integration.
+- Definition of done.
+
+Level mapping:
+
+| Level              | Subagent role budget | Roles and detail                                                                                            |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `simple` / `quick` | 2                    | Orchestrator, primary implementer, verifier; concise spec                                                   |
+| `standard`         | 4                    | Adds architect and a second implementer when related domains exist; detailed spec                           |
+| `advanced`         | 5                    | Full set plus reviewer and comprehensive multi-thousand-word engineering spec targeting configurable limits |
+
+The validator rejects concurrent tasks whose write paths overlap, owned paths matching forbidden paths, dependency cycles, unknown roles/dependencies, duplicate IDs, missing orchestrator, and subagent role counts above `maxAgents`. Successful validation is part of normal pipeline output validation.
+
+### Device-aware limits and safe profile
+
+`phrasix device` collects a local allowlisted baseline (platform, architecture, kernel release, logical cores, memory, Node version, terminal flag, and detected allowlisted agent/tool commands) and prints it as Markdown or JSON with `schemaVersion`, `source`, and `confidence`:
+
+```sh
+phrasix device
+phrasix device --format json
+```
+
+To include facts only the local CLI AI can observe (for example GPU or context window), ask it for a report containing only the allowlisted `DeviceReport` fields, then merge it:
+
+```sh
+phrasix device --format json --report ai-report.json > .phrasix/device.json
+```
+
+Merge rules:
+
+- The schema is strict and allowlisted; unknown keys such as `username`, `hostname`, `env`, or credentials are rejected.
+- Returned profiles/reports are validated and sanitized. Home paths, email addresses, common token/credential patterns, hostname/username labels, and environment references are removed or replaced with `[redacted-*]` markers.
+- Locally detected facts take precedence over AI-reported values when both exist; AI can add missing facts such as GPU, disk free space, context window, tools, or safe notes. Merged source is `detected+ai` and confidence stays `high` when local detection was high, otherwise `medium`.
+- Invalid files fail `--device`/`--report` with a clear input error. A bad project `.phrasix/device.json` is ignored by automatic project loading, so planning falls back safely.
+- If no profile exists, the team plan uses unknown/low-confidence limits and sets concurrency to 1 active subagent with conservative build/check guidance. Concurrency is advisory to the receiving host; Phrasix cannot enforce process limits on an agent runtime.
+
+Automatic project loading uses `.phrasix/device.json` for layer team compilations and `launch --team`; `compile --team` also loads it when present. `--device <file>` overrides the project profile for one command.
+
+`compile --team` and `launch --team` also read team limits (`maxAgents`, `maxRounds`, `maxChars`) from `.phrasix/layer.json` when present. A rendered team prompt over `team.maxChars` fails validation; layer hooks and launch treat that as a safe fallback (`compile-error` passthrough/original request).
+
+### Host execution and fallback
+
+Phrasix does not host or run subagents. The compiled prompt instructs the orchestrator to:
+
+- use host-native subagent/task tools only when the host actually exposes and supports them;
+- otherwise run each role prompt sequentially in one session or hand the role prompts off manually, keeping a separate handoff record per role;
+- never claim isolated subagents or parallel execution that was not observed.
+
+OpenCode/Kilo receive the team plan through the same prompt hook as any other compiled prompt, and Freebuff remains manual/skill-based. Host-native team dispatch and real-model team-plan execution are **not yet verified**; do not claim that OpenCode or Kilo execute parallel subagents from this prompt.
+
 ## Skip rules
 
 The layer passes the original text through unchanged when:
@@ -120,7 +199,7 @@ The layer passes the original text through unchanged when:
 - the config is invalid;
 - the input is empty;
 - the input starts with `/` or `!` (slash commands and shell escapes);
-- the input starts with `# Compiled Prompt` or `<!-- phrasix:enhanced -->` (already prepared, so it is not compiled or enhanced twice);
+- the input starts with `# Compiled Prompt`, `<!-- phrasix:enhanced -->`, or `<!-- phrasix:team -->` (already prepared, so it is not compiled or enhanced twice);
 - the input contains a triple-backtick code fence;
 - the input is a trivial confirmation such as `yes`, `ok`, `continue`, or `thanks`;
 - the input is a single word;
@@ -205,16 +284,18 @@ phrasix launch kilo "Build a portfolio website" --enhance
 
 What happens:
 
-- `off` — the original request is passed through with a stderr note. Passing `--enhance` opts into preview/confirmation for that launch.
-- `ask` — Phrasix compiles deterministically and, if `enhance.enabled` or `--enhance`, runs the planner first. It prints the full enhanced (or deterministic) prompt preview to stderr and asks:
+- `off` — the original request is passed through with a stderr note. Passing `--enhance` or `--team` opts into preview/confirmation for that launch.
+- `ask` — Phrasix compiles deterministically and, if `enhance.enabled` or `--enhance` and team mode is not selected, runs the planner first. It prints the full enhanced (or deterministic) prompt preview to stderr and asks:
   - `e` — use enhanced prompt (only when planner output succeeded)
   - `d` — use deterministic Phrasix prompt
   - `o` — send the original request
   - `c` — cancel (also the default for empty input or EOF)
 - `on` — applies the enhanced prompt if available, otherwise deterministic, without asking.
 - `--yes` — skips the confirmation prompt in `ask` mode and uses enhanced when available, otherwise deterministic.
+- `--team` — enables the team plan for this launch. If team mode is on, planner enhancement is skipped with a stderr note and the deterministic team plan is previewed/used. Team mode also honors `team.enabled` from config.
+- `--device <file>` — supplies a validated device profile for that launch; otherwise `.phrasix/device.json` is loaded when team mode is active.
 - Planner failures print a fallback note and leave the deterministic prompt available.
-- If the layer or planner sees `# Compiled Prompt` or `<!-- phrasix:enhanced -->`, it skips recompilation, so `on` mode does not compile twice.
+- If the layer or planner sees `# Compiled Prompt`, `<!-- phrasix:enhanced -->`, or `<!-- phrasix:team -->`, it skips recompilation, so `on` mode does not compile twice.
 - OpenCode and Kilo both support `--prompt` for their interactive interfaces.
 - Freebuff is not supported by `launch` because it has no initial-prompt flag.
 
@@ -242,6 +323,7 @@ In scope:
 - One shared project mode (`off`/`ask`/`on`) for all supported agents.
 - Explicit preview and confirmation before use in `phrasix launch`.
 - Optional planner CLI enhancement with bounded output, recursion guard, and deterministic fallback.
+- Optional deterministic team-plan addon with role charters, task graph, non-overlapping file ownership, shared-file integration ownership, handoff contract, device-aware limits, and safe device profile collection/merge.
 - Per-agent adapters for the hook each agent actually exposes.
 - Safe passthrough for commands, code, confirmations, and already-prepared prompts.
 - No network calls from Phrasix itself, no execution of the request, no global config changes.
@@ -251,8 +333,8 @@ Out of scope:
 - Executing the compiled task or hosting models.
 - Guaranteeing planner model quality or provider compatibility.
 - Hosting or replacing an agent.
+- Running or scheduling subagents, enforcing concurrency at runtime, or guaranteeing that a host honors file ownership.
 - Per-prompt confirmation UI inside OpenCode/Kilo sessions (not verified).
-- Coordinating multiple agents' edits or conversations.
 - Automatic Freebuff interception (no verified hook).
 - Per-agent config overrides or team policy sync.
 
@@ -262,6 +344,8 @@ These are possible extensions, not implemented features:
 
 - **Per-prompt confirmation inside agent TUIs** if a stable, verified rejection/approval hook is available.
 - **More adapters** for agents that expose a prompt hook, using the same `applyLayer()` core.
+- **Host-native team dispatch** for OpenCode/Kilo subagent APIs once verified, with the sequential/manual fallback remaining the safe default.
+- **AI-assisted device report collection** through a dedicated planner prompt once host-specific reporting is verified; the current `--report` path validates and merges an allowlisted JSON report produced by the CLI AI or user.
 - **Per-agent overrides** in `.phrasix/layer.json` if one agent needs a different level or domain.
 - **Monorepo inheritance** beyond the current nearest-parent config search, such as explicit shared presets.
 - **Prompt policy checks in CI** using the same deterministic compiler and validator.
@@ -274,5 +358,7 @@ Scaling limits to keep in mind:
 - Plugins run inside each agent process; a plugin failure can affect that agent's prompt handling, so the layer passes through on config or compile errors.
 - In-session `ask` mode passes through because no verified safe confirmation UI exists inside the agent hooks.
 - Planner enhancement depends on an installed and configured planner CLI/model and can be slow; timeout and output size are bounded, with deterministic fallback.
+- Team plans and device limits are compiled advisory instructions, not a runtime. The receiving host must honor role boundaries and concurrency limits; parallel execution is never assumed.
+- Team prompt size is capped by `team.maxChars`; richer levels can be longer, and exceeding the cap is a validation failure rather than silent truncation.
 - Freebuff remains manual until it exposes a supported hook.
 - The compiler is deterministic and offline; planning quality depends on the configured planner model.
