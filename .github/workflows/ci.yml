@@ -35,7 +35,13 @@ jobs:
           ./node_modules/.bin/phrasix --version
           ./node_modules/.bin/phrasix compile 'Build a portfolio website' --level quick > prompt.md
           grep -q '# Compiled Prompt' prompt.md
+          ./node_modules/.bin/phrasix compile 'Build a full-stack portfolio website with React and Node.js' --team --level quick > team.md
+          grep -q '## Team Orchestration Plan' team.md
+          ./node_modules/.bin/phrasix device --format json > device.json
+          grep -q '"schemaVersion": "1"' device.json
           ./node_modules/.bin/phrasix layer status
+          ./node_modules/.bin/phrasix layer team on
+          ./node_modules/.bin/phrasix layer team off
           ./node_modules/.bin/phrasix layer install
           test -f .opencode/plugins/phrasix-layer.ts
           test -f .kilo/plugin/phrasix-layer.ts

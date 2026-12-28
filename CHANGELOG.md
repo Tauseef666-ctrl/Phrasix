@@ -35,6 +35,7 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Updated `docs/AGENT_INTEGRATION.md`, `docs/CLI.md`, `docs/USAGE.md`, `docs/PROMPT_ENGINE.md`, `README.md`, and `ROADMAP.md` for the layer commands, plugins, launch workflow, team plan addon, device profiles, and host fallback behavior.
 - Recorded the user-confirmed visual check of the local web UI in the Android browser on their physical Termux device.
 - Recorded a Linux headless Chromium 159 browser interaction pass for the local web UI: form compile in Markdown and JSON, diagnostics, domain override, Copy button, no console errors, and loopback-only requests.
+- Recorded CachyOS Linux verification (159 tests across 9 files, CLI domain/level/format and team matrices, packed tarball, device privacy/merge, layer/launch flows, loopback web HTTP, and isolated OpenCode/Kilo plugin hooks) and extended the Linux CI tarball smoke test to cover team plans, device profiles, and the `layer team` toggle.
 - Recorded physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), local web server HTTP checks, and OpenCode v2.6.7 skill loading pass. Documented that the repo must live under Termux `$HOME` because Android shared storage does not support the symlinks `npm install` needs.
 
 ## [0.1.0] — 2026-12-25

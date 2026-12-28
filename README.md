@@ -257,7 +257,7 @@ Implemented and verified in this repository:
 - Windows CI validation of PowerShell stdin piping, `npm link`, and Kilo Code skill loading.
 - Physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), and local web server HTTP checks pass when cloned into `$HOME` (shared storage does not support symlinks). The user confirmed the local web UI works visually in the Android browser on their physical device.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked there by a Vitest/rolldown native-binding issue for `android x64`.
-- Packed tarball (`npm pack`) install, CLI smoke test, and library import verified locally and in Linux CI.
+- Packed tarball (`npm pack`) install, CLI smoke test (including team plans, device profiles, and layer commands), and library import verified locally and in Linux CI.
 - Release preparation: identity/version sync tests, release-workflow tag/version guard, and release checklist (`docs/RELEASE.md`).
 - Automated tests, linting, formatting, and type checking.
 
