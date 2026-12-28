@@ -8,7 +8,7 @@ Read this file first, then `README.md`, `docs/TERMUX.md`, `docs/INSTALLATION.md`
 
 ## Project in one paragraph
 
-Phrasix is a local-first, offline, deterministic prompt compiler. It turns a plain-language request into a structured Markdown or JSON prompt for an existing AI. It is **not** an agent, chatbot, executor, or model host. It never executes the generated prompt and makes no network calls at runtime. Runtime dependencies: `commander`, `zod`. Node.js requirement: `>=22.13.0`. License: Apache-2.0. Product/package/CLI/skill name `phrasix` is **provisional**.
+Phrasix is a local-first, offline, deterministic prompt compiler. It turns a plain-language request into a structured Markdown or JSON prompt for an existing AI. It is **not** an agent, chatbot, executor, or model host. It never executes the generated prompt and makes no network calls at runtime. Runtime dependencies: `commander`, `zod`. Node.js requirement: `>=22.13.0`. License: Apache-2.0. Product/package/CLI/skill name is `Phrasix` / `phrasix`.
 
 ## Current state (verified on Linux and CI)
 
@@ -18,7 +18,7 @@ Phrasix is a local-first, offline, deterministic prompt compiler. It turns a pla
 - GitHub Actions CI passed on Ubuntu and Windows (Node 22/24), including PowerShell stdin piping, `npm link`, and Kilo Code skill loading. Latest runs before handoff: `51914335399` (web UI commit), `51915312234` (docs commit).
 - Termux **rootfs** validation (not physical Android): extracted `termux/termux-docker` `linux amd64` rootfs under `bwrap`, Node `v24.24.0`, npm `12.2.3`, git `2.98.0`. Built CLI and local web server (`/` page + `POST /api/compile`) worked. `npm test` failed there on the Vitest/rolldown native binding for `android x64`. Details in `docs/TERMUX.md`.
 - Agent Skill: `integrations/agent-skills/phrasix/SKILL.md`, discovered by OpenCode via `opencode.json` (`"skills": ["./integrations/agent-skills"]`), Kilo Code, and Freebuff `/import` scanner. Termux/OpenCode skill loading is not yet verified.
-- Other integrations/pending items: macOS validation, Freebuff logged-in invocation, npm publish/GitHub release, final brand confirmation. Do not claim any pending item is verified.
+- Other integrations/pending items: macOS validation, Freebuff logged-in invocation, npm publish/GitHub release. Do not claim any pending item is verified.
 
 ## Immediate blocker reported by the user on physical Termux
 

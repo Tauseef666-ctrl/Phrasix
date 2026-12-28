@@ -207,7 +207,7 @@ Phrasix/
 │   ├── output/         # Markdown/JSON renderers and diagnostics formatter
 │   ├── team/           # Team plan compiler, ownership validator, device profile
 │   ├── web/            # Local-only HTTP server and browser UI
-│   └── identity.ts     # Provisional product name and version
+│   └── identity.ts     # Product name and version
 ├── integrations/
 │   ├── agent-skills/
 │   │   └── phrasix/    # Portable Agent Skill (SKILL.md)
@@ -236,7 +236,7 @@ Phrasix/
 
 ## Status and verification
 
-**MVP / 0.1.0 (provisional name).**
+**MVP / 0.1.0.**
 
 Implemented and verified in this repository:
 
@@ -268,9 +268,8 @@ Not yet verified:
 - Real-model team-plan execution inside OpenCode/Kilo, including host-native subagent dispatch where available and sequential fallback.
 - Freebuff end-to-end skill invocation (login required).
 - npm publication and public GitHub release.
-- Permanent brand, npm package, and CLI name.
 
-`Phrasix` / `phrasix` is a **temporary name**; product identity is centralized so it can be renamed before publication.
+Product, npm package, CLI, and skill name: **Phrasix** / **phrasix**.
 
 ## License
 

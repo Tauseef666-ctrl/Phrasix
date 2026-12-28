@@ -1,6 +1,6 @@
 # CLI Reference
 
-Command name: `phrasix` (provisional). Run `phrasix --help` for the built-in help.
+Command name: `phrasix`. Run `phrasix --help` for the built-in help.
 
 ## Global
 

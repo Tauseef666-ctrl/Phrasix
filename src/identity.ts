@@ -1,5 +1,4 @@
-// Centralized provisional product identity. Change these values here when
-// the permanent brand, package, and CLI names are selected.
+// Centralized product identity. Keep package and CLI metadata in sync here.
 export const PRODUCT_NAME = 'Phrasix';
 export const CLI_NAME = 'phrasix';
 export const VERSION = '0.1.0';

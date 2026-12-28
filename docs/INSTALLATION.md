@@ -20,7 +20,7 @@ Run the built CLI directly:
 node dist/cli/index.js --help
 ```
 
-Or expose the provisional `phrasix` command locally:
+Or expose the `phrasix` command locally:
 
 ```sh
 npm link

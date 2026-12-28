@@ -26,7 +26,7 @@ export function registerDoctorCommand(program: Command): void {
       }
       lines.push(`Domains: ${listDomainProfiles().length}`);
       lines.push(`Offline: yes (no network calls are made)`);
-      lines.push(`Package/CLI name: provisional (${CLI_NAME})`);
+      lines.push(`Package/CLI name: ${CLI_NAME}`);
       await writeStdout(`${lines.join('\n')}\n`);
     });
 }
