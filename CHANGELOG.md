@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ## [Unreleased]
 
+### Added
+
+- Added `NOTICE` with copyright attribution for Tauseef Khan and included it in the published package files.
+
 ## [0.1.0] — 2026-12-29
 
 ### Added

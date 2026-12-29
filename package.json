@@ -17,7 +17,8 @@
     "integrations",
     "docs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=22.13.0"
