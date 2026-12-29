@@ -4,7 +4,7 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 ## [Unreleased]
 
-## [0.1.0] — 2026-12-28
+## [0.1.0] — 2026-12-29
 
 ### Added
 
@@ -55,4 +55,5 @@ All notable changes are documented here. The format follows Keep a Changelog and
 - Kilo Code skill discovery verified with `kilo 7.8.40` and `kilocode 7.10.0`; Freebuff 0.2.39 import/scan discovered the skill, but in-session invocation requires login and was not tested.
 - Termux rootfs built-CLI validation completed; `npm test` is blocked by a Vitest/rolldown native-binding issue there, and physical Android validation covers the CLI, web server, and skill loading.
 - macOS validation pending.
-- Packed tarball install and CLI smoke test verified locally and in Linux CI; npm publication pending.
+- Packed tarball install and CLI smoke test verified locally and in Linux CI.
+- Published `phrasix@0.1.0` to npm on 2026-12-29 via GitHub Actions OIDC trusted publishing with SLSA provenance: https://www.npmjs.com/package/phrasix (attestation: https://registry.npmjs.org/-/npm/v1/attestations/phrasix@0.1.0). Clean registry installs verified with `phrasix --version` (`0.1.0`), `phrasix doctor`, and JSON compile. GitHub release: https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0.

@@ -1,6 +1,28 @@
 # Installation
 
-Phrasix is not published to npm yet. Install from source until the first public release.
+Phrasix `0.1.0` is published to npm. Install from the public registry or from source.
+
+## From npm
+
+Requirements: Node.js 22.13+ and npm.
+
+```sh
+npm install -g phrasix
+phrasix --version
+```
+
+Or install it in a project:
+
+```sh
+npm install phrasix
+./node_modules/.bin/phrasix --version
+```
+
+- npm package: https://www.npmjs.com/package/phrasix
+- npm provenance attestation: https://registry.npmjs.org/-/npm/v1/attestations/phrasix@0.1.0
+- GitHub release: https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0
+
+Verified on 2026-12-29: `phrasix@0.1.0` installed from the public registry into a clean temporary project and a temporary global prefix, with `phrasix --version` reporting `0.1.0`, `phrasix doctor`, a JSON compile, and the npm provenance attestation checked.
 
 ## From source
 

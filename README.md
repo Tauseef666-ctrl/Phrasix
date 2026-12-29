@@ -119,6 +119,19 @@ See [`docs/LAYER.md`](docs/LAYER.md) for the team configuration, device merge ru
 
 Requirements: **Node.js 22.13 or newer** and **npm** (tested locally with Node.js 26.15.0).
 
+Install from npm (verified on 2026-12-29):
+
+```sh
+npm install -g phrasix
+phrasix --version
+```
+
+- npm package: https://www.npmjs.com/package/phrasix
+- npm provenance attestation: https://registry.npmjs.org/-/npm/v1/attestations/phrasix@0.1.0
+- GitHub release: https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0
+
+From source:
+
 ```sh
 npm install
 npm run build
@@ -258,6 +271,8 @@ Implemented and verified in this repository:
 - Physical Android 16 Termux validation (arm64-v8a, `nodejs-lts` 24.24.0-1, npm 12.2.3, git 2.98.0): CLI, `npm run check` (79 tests at validation time), and local web server HTTP checks pass when cloned into `$HOME` (shared storage does not support symlinks). The user confirmed the local web UI works visually in the Android browser on their physical device.
 - Termux rootfs validation of the built CLI (Node.js 24.24.0, npm 12.2.3); `npm test` is blocked there by a Vitest/rolldown native-binding issue for `android x64`.
 - Packed tarball (`npm pack`) install, CLI smoke test (including team plans, device profiles, and layer commands), and library import verified locally and in Linux CI.
+- Published `phrasix@0.1.0` to npm on 2026-12-29 from GitHub Actions using OIDC trusted publishing with SLSA provenance: https://www.npmjs.com/package/phrasix. Clean registry installs (`npm install phrasix@0.1.0` and a temporary-prefix global install) verified with `phrasix --version` (`0.1.0`), `phrasix doctor`, and JSON compile.
+- GitHub release `v0.1.0`: https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0.
 - Release preparation: identity/version sync tests, release-workflow tag/version guard, and release checklist (`docs/RELEASE.md`).
 - Automated tests, linting, formatting, and type checking.
 
@@ -267,7 +282,6 @@ Not yet verified:
 - Full model execution with the OpenCode/Kilo layer plugins (hook and persisted prompt verified with an unavailable model).
 - Real-model team-plan execution inside OpenCode/Kilo, including host-native subagent dispatch where available and sequential fallback.
 - Freebuff end-to-end skill invocation (login required).
-- npm publication and public GitHub release.
 
 Product, npm package, CLI, and skill name: **Phrasix** / **phrasix**.
 

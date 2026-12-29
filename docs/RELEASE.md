@@ -1,11 +1,18 @@
 # Release Checklist
 
-Status: **not yet published**. This document is the checklist for the first public `0.1.0` release. Do not mark a step complete without running it and recording the real result.
+Status: **published 2026-12-29** as `phrasix@0.1.0`. This document is the checklist for the first public `0.1.0` release and future releases. Do not mark a step complete without running it and recording the real result.
 
-## Current blockers
+## Published release
+
+- npm package: https://www.npmjs.com/package/phrasix (`phrasix@0.1.0`, dist-tag `latest`)
+- npm provenance attestation: https://registry.npmjs.org/-/npm/v1/attestations/phrasix@0.1.0
+- GitHub release: https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0
+- Release workflow run: https://github.com/Tauseef666-ctrl/Phrasix/actions/runs/52473817239
+
+## Release status
 
 - [x] Confirm the permanent brand, npm package name, CLI name, and skill name. Confirmed by the user on 2026-12-28: `Phrasix` / npm `phrasix` / CLI `phrasix` / skill `phrasix`.
-- [ ] Publish the npm bootstrap package and configure trusted publishing. npm only allows trusted publishers for a package that already exists, so a maintainer must complete the one-time bootstrap first (see below).
+- [x] Publish the npm bootstrap package and configure trusted publishing. Bootstrapped on 2026-12-29 with a staged `phrasix@0.0.0` placeholder (npm created public version `0.0.0-stage`), enabled account-level 2FA, and configured GitHub Actions trusted publishing for `release.yml` with `--allow-publish`.
 - [ ] Complete macOS validation (GitHub-hosted macOS runners were capacity-constrained when CI was set up).
 - [x] Complete Android browser interaction testing for `phrasix serve` on the physical Termux device. The user confirmed the local web UI works visually in the Android browser on their physical device.
 - [ ] Complete Freebuff end-to-end skill invocation with a logged-in account (discovery is verified; in-session invocation is not).
@@ -15,11 +22,11 @@ Status: **not yet published**. This document is the checklist for the first publ
 
 ## npm trusted publishing bootstrap
 
-npm trusted publishing cannot create a brand-new package: the package must exist on the npm registry before a trusted publisher can be configured. The one-time bootstrap is:
+This one-time bootstrap was completed for `phrasix` on 2026-12-29. npm trusted publishing cannot create a brand-new package: the package must exist on the npm registry before a trusted publisher can be configured, and npm requires account-level 2FA before configuring a trusted publisher. The bootstrap procedure is:
 
 1. Sign in as the maintainer on the machine: `npm login --auth-type=web`.
-2. Publish a minimal `0.0.0` placeholder package named `phrasix` (package.json only, Apache-2.0, repository metadata) with `npm publish --access public`. This claims the package name without publishing the real release.
-3. Configure the GitHub Actions trusted publisher for the existing package:
+2. Ensure account-level 2FA is enabled on npm. Browser-login session tokens cannot perform direct `npm publish` (even with `--otp`), so bootstrap a new package with `npm stage publish --access public` from a minimal `package.json`-only placeholder (Apache-2.0, repository metadata). For a new package, npm publishes a public `0.0.0-stage` placeholder and keeps the staged version unapproved; the real release comes from trusted publishing. (`npm publish --access public` also works with a bypass-2FA granular token, but trusted publishing is preferred.)
+3. Configure the GitHub Actions trusted publisher for the existing package and approve the interactive 2FA prompt:
 
    ```sh
    npm trust github phrasix --file release.yml --repo Tauseef666-ctrl/Phrasix --allow-publish -y
@@ -88,11 +95,11 @@ The release workflow has no long-lived npm token and uses GitHub OIDC (`id-token
 
 ## After publishing
 
-- [ ] Verify `npm view phrasix version` reports the published version.
-- [ ] Verify the npm provenance attestation with `npm view phrasix@0.1.0 dist.attestations` (or the npmjs.com package page).
-- [ ] Install from npm in a clean temporary directory and run `phrasix --version`, `phrasix doctor`, and one compile command.
-- [ ] Verify the GitHub release notes and links match `CHANGELOG.md`.
-- [ ] Update README/INSTALLATION to the verified npm install command and record the package and release URLs.
+- [x] Verify `npm view phrasix version` reports the published version. Verified `0.1.0` with dist-tag `latest` on 2026-12-29 (registry availability took about 40 seconds after the workflow reported success).
+- [x] Verify the npm provenance attestation with `npm view phrasix@0.1.0 dist.attestations` (or the npmjs.com package page). Verified SLSA provenance v1 at https://registry.npmjs.org/-/npm/v1/attestations/phrasix@0.1.0.
+- [x] Install from npm in a clean temporary directory and run `phrasix --version`, `phrasix doctor`, and one compile command. Verified `phrasix@0.1.0` in a clean temporary project and temporary global prefix; `phrasix --version` reported `0.1.0`, `doctor` passed, and a JSON compile succeeded.
+- [x] Verify the GitHub release notes and links match `CHANGELOG.md`. Verified https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0.
+- [x] Update README/INSTALLATION to the verified npm install command and record the package and release URLs.
 
 ## Rollback notes
 
