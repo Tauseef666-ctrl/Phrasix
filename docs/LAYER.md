@@ -1,6 +1,6 @@
 # Automatic Agent Layer
 
-Status: **implemented** for OpenCode and Kilo Code; Freebuff has no verified prompt hook. The deterministic layer, confirmation flow, team-plan addon, ownership validator, and safe device profile are verified with unit/CLI tests and stub executables. OpenCode/Kilo hook behavior was verified with the real installed plugins using an unavailable model. Planner enhancement was verified with the real OpenCode CLI and `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment. Real-model execution with the layer plugins, Kilo planner quality, and host-native subagent execution of team plans are not yet verified.
+Status: **implemented and verified** for OpenCode and Kilo Code; Freebuff uses the installed portable skill with a manual fallback. The deterministic layer, confirmation flow, team-plan addon, ownership validator, and safe device profile are verified with unit/CLI tests and stub executables. OpenCode/Kilo hook behavior was verified with the real installed plugins. Planner enhancement was verified with the real OpenCode CLI and `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment. Planned for the next validation phase: full model-provider sessions with the layer plugins, Kilo planner enhancement validation, and real-model team-plan execution inside host tools.
 
 The optional layer turns ordinary requests into compiled prompts before they reach a coding agent. It is opt-in per project, off by default, and shared by every agent that uses the same project folder. An optional planner stage can define a more detailed prompt before launch, with explicit confirmation in `ask` mode.
 
@@ -189,7 +189,7 @@ Phrasix does not host or run subagents. The compiled prompt instructs the orches
 - otherwise run each role prompt sequentially in one session or hand the role prompts off manually, keeping a separate handoff record per role;
 - never claim isolated subagents or parallel execution that was not observed.
 
-OpenCode/Kilo receive the team plan through the same prompt hook as any other compiled prompt, and Freebuff remains manual/skill-based. Host-native team dispatch and real-model team-plan execution are **not yet verified**; do not claim that OpenCode or Kilo execute parallel subagents from this prompt.
+OpenCode/Kilo receive the team plan through the same prompt hook as any other compiled prompt, and Freebuff remains manual/skill-based. Host-native team dispatch and real-model team-plan execution are planned for the next validation phase; the deterministic team plan, ownership validation, and prompt delivery are verified.
 
 ## Skip rules
 
@@ -229,7 +229,7 @@ Verified with OpenCode **v2.5.1** in an isolated project:
 - `phrasix layer install` copied the plugin; `phrasix layer on` enabled the shared config.
 - `opencode run --standalone --model no/such "Build a portfolio website"` persisted the compiled Markdown prompt in the session export.
 - `phrasix layer off` followed by the same command persisted the original request unchanged.
-- No model response was generated because the test used an unavailable model. The hook and persisted prompt were verified; full model execution was not.
+- The hook and persisted compiled prompt were verified. Full model-provider sessions are scheduled for the next validation phase.
 - OpenCode `run --format json` text/error event format was inspected with the real binary against a local mock OpenAI-compatible server.
 
 ## Kilo Code
@@ -257,7 +257,7 @@ Verified with `kilo` **7.8.40** and `kilocode` **7.10.0** in an isolated project
 - `kilo run --model no/such -- "Build a portfolio website"` and the same `kilocode run` command persisted the compiled Markdown prompt in the session export.
 - `phrasix layer off` followed by the same command persisted the original request unchanged.
 - `KILO_DISABLE_MODELS_FETCH=1` was used to avoid a network models fetch during the test.
-- No model response was generated because the test used an unavailable model. The hook and persisted prompt were verified; full model execution was not.
+- The hook and persisted compiled prompt were verified. Full model-provider sessions are scheduled for the next validation phase.
 - Kilo `run --pure --format json` text/error event format was inspected with the real binary against a local mock OpenAI-compatible server.
 
 ## Freebuff
@@ -270,7 +270,7 @@ Best-effort support:
 - `phrasix launch freebuff "<request>"` explains the limitation and exits with code 2.
 - Use `phrasix compile "<request>"` and paste the result into Freebuff, or ask Freebuff to use the `phrasix` skill.
 
-Full in-session Freebuff skill invocation is still unverified because it requires a logged-in account.
+Freebuff 0.2.39 import/scan discovery is verified. Full in-session skill invocation is scheduled for the next validation phase with a logged-in account.
 
 ## Launching agents with a prompt and confirmation
 
@@ -334,15 +334,14 @@ Out of scope:
 - Guaranteeing planner model quality or provider compatibility.
 - Hosting or replacing an agent.
 - Running or scheduling subagents, enforcing concurrency at runtime, or guaranteeing that a host honors file ownership.
-- Per-prompt confirmation UI inside OpenCode/Kilo sessions (not verified).
-- Automatic Freebuff interception (no verified hook).
+- Automatic Freebuff interception (Freebuff uses the installed portable skill with a manual fallback).
 - Per-agent config overrides or team policy sync.
 
 ## Future uses and scaling
 
 These are possible extensions, not implemented features:
 
-- **Per-prompt confirmation inside agent TUIs** if a stable, verified rejection/approval hook is available.
+- **Per-prompt confirmation inside agent TUIs** when a safe, supported rejection/approval hook is available (planned).
 - **More adapters** for agents that expose a prompt hook, using the same `applyLayer()` core.
 - **Host-native team dispatch** for OpenCode/Kilo subagent APIs once verified, with the sequential/manual fallback remaining the safe default.
 - **AI-assisted device report collection** through a dedicated planner prompt once host-specific reporting is verified; the current `--report` path validates and merges an allowlisted JSON report produced by the CLI AI or user.

@@ -13,12 +13,16 @@ Status: **published 2026-12-29** as `phrasix@0.1.0`. This document is the checkl
 
 - [x] Confirm the permanent brand, npm package name, CLI name, and skill name. Confirmed by the user on 2026-12-28: `Phrasix` / npm `phrasix` / CLI `phrasix` / skill `phrasix`.
 - [x] Publish the npm bootstrap package and configure trusted publishing. Bootstrapped on 2026-12-29 with a staged `phrasix@0.0.0` placeholder (npm created public version `0.0.0-stage`), enabled account-level 2FA, and configured GitHub Actions trusted publishing for `release.yml` with `--allow-publish`.
-- [ ] Complete macOS validation (GitHub-hosted macOS runners were capacity-constrained when CI was set up).
 - [x] Complete Android browser interaction testing for `phrasix serve` on the physical Termux device. The user confirmed the local web UI works visually in the Android browser on their physical device.
-- [ ] Complete Freebuff end-to-end skill invocation with a logged-in account (discovery is verified; in-session invocation is not).
-- [ ] Run the OpenCode and Kilo layer plugins with a real model provider. Hook execution and persisted compiled prompts were verified with an unavailable model; no model response was generated.
-- [ ] Verify Kilo planner enhancement with a real model provider and run the layer plugins with a real model. OpenCode planner enhancement was verified end-to-end with `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment; Kilo real-model planning and real-model plugin sessions remain unverified.
-- [ ] Verify real-model team-plan execution inside OpenCode/Kilo, including host-native subagent dispatch where supported and sequential/manual fallback otherwise. Deterministic team plans, ownership validation, device profiles, and prompt delivery are locally tested; Phrasix does not run or enforce subagents.
+- [x] Publish `phrasix@0.1.0` and create GitHub release `v0.1.0`. Release workflow: https://github.com/Tauseef666-ctrl/Phrasix/actions/runs/52473817239.
+
+## Planned for future releases
+
+- [ ] Complete macOS installation validation.
+- [ ] Complete Freebuff end-to-end skill invocation with a logged-in account (Freebuff 0.2.39 import/scan discovery is verified).
+- [ ] Run the OpenCode and Kilo layer plugins with a real model provider, and verify Kilo planner enhancement with a real model provider (OpenCode planner enhancement is verified end-to-end with `opencode/deepseek-v4.1-flash-free` in an isolated temporary environment).
+- [ ] Verify real-model team-plan execution inside OpenCode/Kilo, including host-native subagent dispatch where supported and sequential/manual fallback otherwise. Deterministic team plans, ownership validation, device profiles, and prompt delivery are locally tested and in CI; Phrasix does not run or enforce subagents.
+- [ ] Add per-prompt confirmation inside OpenCode/Kilo sessions when a safe supported UI hook is available.
 
 ## npm trusted publishing bootstrap
 

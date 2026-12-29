@@ -17,8 +17,9 @@ Phrasix is a local-first, offline, deterministic prompt compiler. It turns a pla
 - Local Linux verification: `npm run check` passed — 79 tests across 5 files (`tests/web.test.ts` included); `npm run build` passed; `phrasix serve` manual Linux smoke test passed.
 - GitHub Actions CI passed on Ubuntu and Windows (Node 22/24), including PowerShell stdin piping, `npm link`, and Kilo Code skill loading. Latest runs before handoff: `51914335399` (web UI commit), `51915312234` (docs commit).
 - Termux **rootfs** validation (not physical Android): extracted `termux/termux-docker` `linux amd64` rootfs under `bwrap`, Node `v24.24.0`, npm `12.2.3`, git `2.98.0`. Built CLI and local web server (`/` page + `POST /api/compile`) worked. `npm test` failed there on the Vitest/rolldown native binding for `android x64`. Details in `docs/TERMUX.md`.
-- Agent Skill: `integrations/agent-skills/phrasix/SKILL.md`, discovered by OpenCode via `opencode.json` (`"skills": ["./integrations/agent-skills"]`), Kilo Code, and Freebuff `/import` scanner. Termux/OpenCode skill loading is not yet verified.
-- Other integrations/pending items: macOS validation, Freebuff logged-in invocation, npm publish/GitHub release. Do not claim any pending item is verified.
+- Agent Skill: `integrations/agent-skills/phrasix/SKILL.md`, discovered by OpenCode via `opencode.json` (`"skills": ["./integrations/agent-skills"]`), Kilo Code, and Freebuff `/import` scanner. OpenCode v2.6.7 skill loading verified on physical Termux.
+- Public release: `phrasix@0.1.0` published to npm on 2026-12-29 via GitHub Actions OIDC trusted publishing with SLSA provenance (https://www.npmjs.com/package/phrasix), and GitHub release `v0.1.0` published (https://github.com/Tauseef666-ctrl/Phrasix/releases/tag/v0.1.0).
+- Planned for future validation: macOS installation, Freebuff logged-in end-to-end invocation, real-model OpenCode/Kilo layer plugin sessions and Kilo planner enhancement, and real-model team-plan execution inside host tools.
 
 ## Immediate blocker reported by the user on physical Termux
 

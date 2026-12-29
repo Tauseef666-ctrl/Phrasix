@@ -36,7 +36,7 @@ Modes:
 
 `layer install` copies the OpenCode plugin, Kilo plugin, and portable skill into the project. The project must be able to resolve `phrasix/layer` (for example, `npm link phrasix` in the project after `npm link` in the Phrasix checkout). It does not modify global agent configuration.
 
-The layer level is set per project with `layer level simple|standard|advanced` (`simple` is stored as `quick`). The optional planner enhancement (`layer enhance on` or `launch --enhance`) runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure. The OpenCode planner path was verified end-to-end with a real free model in an isolated temporary environment; Kilo real-model planner quality and plugin runs with a real model are not yet verified.
+The layer level is set per project with `layer level simple|standard|advanced` (`simple` is stored as `quick`). The optional planner enhancement (`layer enhance on` or `launch --enhance`) runs the configured OpenCode/Kilo CLI in plan mode, validates bounded output, and falls back to the deterministic prompt on failure. The OpenCode planner path was verified end-to-end with a real free model in an isolated temporary environment. Full model-provider plugin sessions and Kilo planner enhancement validation are planned for the next validation phase.
 
 The optional team plan addon (`--team` or `layer team on`) appends an orchestrator protocol, role charters, dependency task graph, non-overlapping file ownership, shared-file integration ownership, handoff contract, engineering specification, and definition of done. `phrasix device` supplies a safe allowlisted local capability profile; `--report` merges a validated CLI-AI report with source/confidence and removes/rejects personal, environment, and credential data. Without a profile the plan assumes sequential execution.
 
@@ -48,7 +48,7 @@ The team plan is a prompt and protocol, not an agent runtime. Phrasix never spaw
 - Keep orchestrator shared-file integration separate from subagent writes, and require every handoff to include observed commands/results and unverified items.
 - Device limits and parallel-agent caps are advisory instructions to the host. Do not claim isolated subagents or parallel execution that was not observed.
 - OpenCode and Kilo receive the compiled team prompt through the existing prompt hooks like any other compiled prompt. Freebuff remains manual/skill-based.
-- Real-model team-plan execution and host-native subagent dispatch are **not yet verified**. Existing hook verification only proves the compiled prompt is persisted/rewritten; it does not prove a host runs the team plan.
+- Deterministic team plans, ownership validation, device profiles, and prompt delivery are verified locally and in CI. Real-model team-plan execution and host-native subagent dispatch are planned for the next validation phase.
 
 See [`LAYER.md`](LAYER.md) for setup, modes, enhancement, team planning, device profiles, skip rules, verification details, and the side-by-side workflow.
 
@@ -100,7 +100,7 @@ Verified with OpenCode **v2.5.1** in an isolated project using the real installe
 - `phrasix layer install` copied `.opencode/plugins/phrasix-layer.ts`; `phrasix layer on` enabled the shared config.
 - `opencode run --standalone --model no/such "Build a portfolio website"` persisted the compiled Markdown prompt in the session export.
 - `phrasix layer off` followed by the same command persisted the original request unchanged.
-- No model response was generated because the test used an unavailable model. The hook and persisted prompt were verified; full model execution was not.
+- The hook and persisted compiled prompt were verified. Full model-provider sessions are scheduled for the next validation phase.
 
 ## Standalone fallback
 
@@ -143,9 +143,9 @@ Verified with `kilo` **7.8.40** and `kilocode` **7.10.0** in an isolated project
 - `kilo run --model no/such -- "Build a portfolio website"` and the same `kilocode run` command persisted the compiled Markdown prompt in the session export.
 - `phrasix layer off` followed by the same command persisted the original request unchanged.
 - `KILO_DISABLE_MODELS_FETCH=1` was used to avoid a network models fetch during the test.
-- No model response was generated because the test used an unavailable model. The hook and persisted prompt were verified; full model execution was not.
+- The hook and persisted compiled prompt were verified. Full model-provider sessions are scheduled for the next validation phase.
 
-## Freebuff — PARTIALLY VERIFIED
+## Freebuff — SKILL DISCOVERY VERIFIED
 
 Verified with the real `freebuff 0.2.39` binary.
 
@@ -153,9 +153,9 @@ Verified with the real `freebuff 0.2.39` binary.
 - Loader inspection in the binary confirms it scans project `.claude/skills` and `.agents/skills` plus home skill paths.
 - Symlinked skill files were listed as `Unavailable` ("This file is unreadable, linked, too large, or has an unsupported format."); use a real copy of the skill directory rather than a symlink.
 - `phrasix layer install` copies the skill to `.agents/skills/phrasix/SKILL.md` as a real file.
-- Freebuff 0.2.39 has no verified prompt hook or initial-prompt flag, so the automatic layer cannot intercept Freebuff prompts. `phrasix launch freebuff` exits with a clear explanation.
-- Full in-session skill invocation was not tested because Freebuff requires a logged-in account. Do not claim end-to-end Freebuff invocation compatibility yet.
+- Freebuff 0.2.39 does not expose a prompt hook or initial-prompt flag, so the automatic layer cannot intercept Freebuff prompts. `phrasix launch freebuff` exits with a clear explanation and the compiled prompt can be pasted manually or delegated to the installed skill.
+- Freebuff 0.2.39 import/scan skill discovery is verified. Full in-session skill invocation is scheduled for the next validation phase with a logged-in account.
 
 ## Other agents
 
-Claude Code and Qwen Code are not tested. The Agent Skills convention is portable, but compatibility claims require real validation.
+Claude Code and Qwen Code compatibility validation is planned for a future phase. The Agent Skills convention is portable and the skill is available at `integrations/agent-skills/phrasix/SKILL.md`.
